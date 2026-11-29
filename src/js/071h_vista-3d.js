@@ -1556,11 +1556,24 @@
                 disegnaScena(canvas, ultimaScena3d);
             }
 
+            let cacheDatiVista3d = { chiave: null, dati: null };
+            /** Tutto ciò da cui dipende il modello 3D: se non cambia, il modello è lo stesso. */
+            function chiaveDatiVista3d(proj) {
+                const d = proj.dtm;
+                return JSON.stringify([state.currentProjectId, d ? [d.caricatoIl, d.fonte, d.nx, d.ny, d.x0, d.y0] : null, !!vista3d.livelli.terrenoStretto,
+                    Object.values(proj.surveys || {}).map(s => [s.id, s.header && s.header.lat, s.header && s.header.lng, s.header && s.header.provaNr, s.logs]), proj.strati,
+                    typeof puntiPerimetroModello === 'function' ? puntiPerimetroModello(proj) : null]);
+            }
+
             function apriVista3d(modo) {
                 saveState();
                 closeAnyOpenModal();
                 const proj = state.projects[state.currentProjectId];
-                datiVista3dCorrenti = datiVista3d(proj);
+                // Il modello si calcola una volta sola: finché DTM, prove, strati e perimetro sono gli stessi
+                // si riusa quello già fatto (in memoria, non nel progetto: nessun cambio di formato).
+                const chiave = chiaveDatiVista3d(proj);
+                if (!(cacheDatiVista3d.chiave === chiave && cacheDatiVista3d.dati)) cacheDatiVista3d = { chiave, dati: datiVista3d(proj) };
+                datiVista3dCorrenti = cacheDatiVista3d.dati;
                 if (datiVista3dCorrenti) {
                     // Esagerazione di partenza: quanto basta perché si vedano il rilievo (un ottavo del
                     // lato; senza DTM non c'è) e le colonne (un sesto), entro ×30. È scritta nella
