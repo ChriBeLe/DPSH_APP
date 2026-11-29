@@ -904,7 +904,7 @@ ${contenuto}
             }
 
             // Ricalcola le etichette quando cambia la dimensione della finestra (es. rotazione
-            // schermo) o quando l'altezza delle righe cambia per via della Modalità Guanti.
+            // schermo).
             window.addEventListener('resize', () => {
                 if (typeof renderIntegratedDepthLabels === 'function') renderIntegratedDepthLabels();
             });

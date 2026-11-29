@@ -22,7 +22,7 @@
             // Preferenze dell'APP che syncStateToProject copia dentro ogni prova (settings) insieme al
             // passo e al penetrometro: cambiarle non modifica il progetto.
             const IMPOSTAZIONI_DELL_APP = new Set(['darkMode', 'themeHue', 'expandedMode', 'compactMode', 'tastoRegistraVisibile', 'integratedChart',
-                'haptic', 'audio', 'wakeLock', 'debugMode', 'gloveMode', 'disegnoSfondoTipo', 'disegnoSfondoColore',
+                'haptic', 'audio', 'wakeLock', 'debugMode', 'disegnoSfondoTipo', 'disegnoSfondoColore',
                 'righeIndiceAnteprima', 'wmsPersonalizzati', 'registroEspanso', 'intervalliRecentiInCima', 'contatoreSuPc', 'guidaPcVista', 'sfondo3d']);
 
             /** Le costanti di SHA-256 (FIPS 180-4), tenute sulla funzione stessa: niente const a

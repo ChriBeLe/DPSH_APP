@@ -75,13 +75,6 @@
 
             function triggerVibrate(pattern) {
                 if (state.settings.haptic && navigator.vibrate) {
-                    // Con i guanti la sensibilità tattile è ridotta: la vibrazione (e le eventuali
-                    // pause del pattern) viene allungata per restare percepibile.
-                    if (state.settings.gloveMode) {
-                        pattern = Array.isArray(pattern)
-                            ? pattern.map(ms => Math.round(ms * 1.6))
-                            : Math.round(pattern * 1.6);
-                    }
                     navigator.vibrate(pattern);
                 }
             }
