@@ -77,7 +77,7 @@ console.log('\n--- Sul file: le tre zone, nell\'ordine giusto ---');
     'btnStileTesto', 'btnAnteprimaStampaReale', 'btnSaveTemplateEditor', 'btnSaveTemplateEditorAsCopy',
     'btnTemplateEditorMobileMore', 'btnCloseTemplateEditorX'];
   const conStile = ids.filter(id => { const m = tagBottone(id); return !m || /\sstyle=/.test(m[0]); });
-  t('nessun bottone della barra ha uno style="" in linea (batterebbe la modalità guanti)', conStile.length === 0);
+  t('nessun bottone della barra ha uno style="" in linea', conStile.length === 0);
   if (conStile.length) console.log('        ', conStile);
   const bersagli = [...barra.matchAll(/data-more-target="([^"]+)"/g)].map(m => m[1]);
   t('ogni voce del menu "altro" inoltra a un bottone che esiste ancora',
@@ -98,8 +98,6 @@ console.log('\n--- Sul file: i pesi nel CSS ---');
   t('lo stato acceso di Riquadri si vede', /\.tpl-barra-gh\.premuto[^{]*\{ background: var\(--accent-soft\); color: var\(--accent-ink\); \}/.test(src));
   t('il fondo del segmento segue il tema dentro @supports (con var() un ripiego in cascata non funziona)',
     /@supports \(background: color-mix\([^)]*\)\) \{\s*\.tpl-barra-segmento \{ background: color-mix\(in srgb, var\(--text-main\)/.test(src));
-  t('la modalità guanti raggiunge Salva, i contorni e Chiudi',
-    /body\.glove-mode \.tpl-barra-out, body\.glove-mode \.tpl-barra-salva, body\.glove-mode \.tpl-barra-uscita \.tpl-barra-gh/.test(src));
   t('su mobile vista, documento e freccia vanno nel menu "altro"',
     /\.tpl-barra-vista, \.tpl-barra-doc, #btnSaveTemplateEditorAsCopy \{ display: none !important; \}/.test(src));
   t('ma Ripeti resta in barra accanto ad Annulla', !/#btnRedoTemplateEditor[^{]*\{[^}]*display: none/.test(src));

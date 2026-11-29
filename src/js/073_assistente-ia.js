@@ -515,7 +515,7 @@
                     saveState(); return { ok: true };
                 } },
                 // --- strumento, preferenze, progetto, note, GPS ---
-                { n: 'leggi_strumento_e_preferenze', d: 'Legge i dati dello strumento della prova aperta e le preferenze dell\'app.', p: {}, run: () => ({ strumento: state.instrument, passoCm: state.settings.stepCm, operatore: state.settings.operator, vibrazione: !!state.settings.haptic, bip: !!state.settings.audio, schermoAcceso: !!state.settings.wakeLock, tema: state.settings.darkMode ? 'scuro' : 'chiaro', guanti: !!(document.getElementById('chkGloveMode') || {}).checked, tastoRegistra: state.settings.tastoRegistraVisibile !== false }) },
+                { n: 'leggi_strumento_e_preferenze', d: 'Legge i dati dello strumento della prova aperta e le preferenze dell\'app.', p: {}, run: () => ({ strumento: state.instrument, passoCm: state.settings.stepCm, operatore: state.settings.operator, vibrazione: !!state.settings.haptic, bip: !!state.settings.audio, schermoAcceso: !!state.settings.wakeLock, tema: state.settings.darkMode ? 'scuro' : 'chiaro', tastoRegistra: state.settings.tastoRegistraVisibile !== false }) },
                 { n: 'modifica_strumento', d: 'Cambia un dato dello strumento della prova aperta: pesoMassa, pesoAsta, lunghAsta, cambioAsta, pesoSistema, volata, passo, areaPunta, angoloPunta (numeri positivi).', p: { campo: { type: 'string', enum: ['pesoMassa', 'pesoAsta', 'lunghAsta', 'cambioAsta', 'pesoSistema', 'volata', 'passo', 'areaPunta', 'angoloPunta'] }, valore: { type: 'number' } }, req: ['campo', 'valore'], w: true,
                   ds: a => `Strumento: impostare ${a.campo} a ${a.valore}`, run: a => {
                     if (!state.currentSurveyId) throw new Error('Apri prima una prova.');
@@ -523,13 +523,13 @@
                     if (!(typeof a.valore === 'number' && isFinite(a.valore) && a.valore > 0 && a.valore < 10000)) throw new Error('Il valore deve essere un numero positivo.');
                     state.instrument[a.campo] = a.valore; saveState(); updateUI(); return { ok: true };
                 } },
-                { n: 'imposta_preferenza', d: 'Cambia una preferenza dell\'app: vibrazione, bip, schermo_acceso, guanti, tasto_registra (valore true/false) oppure tema (valore «chiaro» o «scuro»).', p: { nome: { type: 'string', enum: ['vibrazione', 'bip', 'schermo_acceso', 'guanti', 'tasto_registra', 'tema'] }, valore: { type: 'string' } }, req: ['nome', 'valore'], w: true,
+                { n: 'imposta_preferenza', d: 'Cambia una preferenza dell\'app: vibrazione, bip, schermo_acceso, tasto_registra (valore true/false) oppure tema (valore «chiaro» o «scuro»).', p: { nome: { type: 'string', enum: ['vibrazione', 'bip', 'schermo_acceso', 'guanti', 'tasto_registra', 'tema'] }, valore: { type: 'string' } }, req: ['nome', 'valore'], w: true,
                   ds: a => `Preferenza «${a.nome}»: ${a.valore}`, run: a => {
                     if (a.nome === 'tema') {
                         const scuro = a.valore === 'scuro'; if (a.valore !== 'scuro' && a.valore !== 'chiaro') throw new Error('Il tema è «chiaro» o «scuro».');
                         if (!!state.settings.darkMode !== scuro) document.getElementById('btnThemeToggle').click(); return { ok: true };
                     }
-                    const id = { vibrazione: 'chkHaptic', bip: 'chkAudio', schermo_acceso: 'chkWakeLock', guanti: 'chkGloveMode', tasto_registra: 'chkTastoRegistra' }[a.nome];
+                    const id = { vibrazione: 'chkHaptic', bip: 'chkAudio', schermo_acceso: 'chkWakeLock', tasto_registra: 'chkTastoRegistra' }[a.nome];
                     const el = id && document.getElementById(id); if (!el) throw new Error('Preferenza sconosciuta.');
                     el.checked = /^(true|si|sì|on|1)$/i.test(String(a.valore)); el.dispatchEvent(new Event('change', { bubbles: true })); return { ok: true, valore: el.checked };
                 } },

@@ -1962,12 +1962,6 @@
            ha overflow:hidden per gli angoli arrotondati e taglierebbe quello esterno. */
         .tpl-barra-gh:focus-visible, .tpl-barra-out:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
         .tpl-barra-salva:focus-visible, .tpl-barra-freccia:focus-visible { outline: 2px solid var(--on-accent); outline-offset: -4px; }
-        /* Modalità guanti: la barra cresce come il resto dell'app. */
-        body.glove-mode .tpl-barra-gh { height: 44px; min-width: 46px; }
-        body.glove-mode .tpl-barra-out, body.glove-mode .tpl-barra-salva, body.glove-mode .tpl-barra-uscita .tpl-barra-gh, body.glove-mode #btnTemplateEditorMobileMore.tpl-barra-gh { height: 50px; min-width: 50px; }
-        body.glove-mode .tpl-barra-salva { font-size: 14px; }
-        body.glove-mode .tpl-barra-freccia { width: 40px; }
-        body.glove-mode .tpl-barra-destra .tpl-barra-gh .ico, body.glove-mode .tpl-barra-out .ico { width: 22px; height: 22px; }
         /* --- Redesign mobile "Opzione B" dell'editor template report --- (vedi @media sotto)
            Soglia deliberatamente più larga degli altri 480px usati nel resto dell'app: la modale
            desktop (1080px) non ci sta comodamente nemmeno su molti tablet, quindi qui il layout
@@ -2431,53 +2425,6 @@
         .tpl-editor-preview-mode .tpl-editor-block-body { border-radius: var(--radius-sm); cursor: default; }
         .tpl-editor-preview-mode #templateEditorA4Line { opacity: 0.35; }
 
-        /* MODALITÀ GUANTI: ingrandisce i target touch primari per l'uso in cantiere
-           con guanti da lavoro o mani bagnate. */
-        body.glove-mode .btn-touch {
-            min-height: 128px;
-            font-size: 42px;
-        }
-        body.glove-mode .btn-icon {
-            width: 58px;
-            height: 58px;
-        }
-        body.glove-mode .btn-icon .ico { width: 27px; height: 27px; }
-        body.glove-mode .btn-action {
-            min-height: 50px;
-            font-size: 15px;
-        }
-        body.glove-mode .btn-tag {
-            padding: 13px 17px;
-            font-size: 15px;
-        }
-        body.glove-mode .swipe-content {
-            min-height: 50px !important;
-            font-size: 15px;
-        }
-        body.glove-mode .blow-display { font-size: var(--fs-contatore, 96px); }
-
-        /* Estensione modalità guanti oltre il contatore di Vista Prova: campi di testo,
-           interruttori e righe delle Impostazioni sono i bersagli più piccoli e frequenti
-           nel resto dell'app, quindi vale la pena ingrandirli allo stesso modo. Usando
-           selettori di classe globali, questo copre automaticamente ogni schermata che usa
-           questi componenti (Home, Impostazioni, Gestione dati litologici, Parametri
-           avanzati, modali) senza dover toccare ogni singola vista. */
-        body.glove-mode .form-control {
-            min-height: 48px;
-            font-size: 16px;
-            padding: 12px 14px;
-        }
-        body.glove-mode .form-group label { font-size: 12.5px; }
-        body.glove-mode .switch { width: 60px; height: 34px; }
-        body.glove-mode .switch-visual::after { top: 4px; left: 4px; width: 24px; height: 24px; }
-        body.glove-mode .switch input:checked ~ .switch-visual::after { transform: translateX(28px); }
-        body.glove-mode .switch-row span { font-size: 15px; }
-        body.glove-mode .setting-row { padding: 14px 0; gap: 16px; }
-        body.glove-mode .setting-label { font-size: 15px; }
-        body.glove-mode .setting-desc { font-size: 12.5px; }
-        body.glove-mode .drawer-section > * + *:not(.drawer-section-title) { margin-top: 17px; }
-        body.glove-mode .drawer-body { gap: 17px; }
-        body.glove-mode .info-collapsible-toggle { padding: 13px 14px; font-size: 13px; }
 
         /* Pallino "posizione attuale" sulle mappe Leaflet: pulsante e distinto dal pin trascinabile */
         .gps-live-dot-wrap {

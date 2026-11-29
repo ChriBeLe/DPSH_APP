@@ -130,7 +130,7 @@
                 const globalContatoreSuPc = !!(state.settings && state.settings.contatoreSuPc === true);
                 const globalGuidaPcVista = !!(state.settings && state.settings.guidaPcVista === true);
                 const globalRecentiInCima = !!(state.settings && state.settings.intervalliRecentiInCima === true);
-                // Tutte le altre preferenze dell'app (audio, vibrazione, guanti, schermo sempre
+                // Tutte le altre preferenze dell'app (audio, vibrazione, schermo sempre
                 // acceso, sfondi, WMS...): se ci sono nelle impostazioni correnti, passano alla prova
                 // che si apre. Quelle gestite sopra hanno già il loro valore di ripiego.
                 const altrePreferenze = {};

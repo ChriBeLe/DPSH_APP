@@ -30,8 +30,7 @@
              * libera" sì.
              *
              * Non inventa un componente nuovo: riusa .switch, quello già usato dalle Impostazioni.
-             * Un solo interruttore in tutta l'app, e la modalità guanti (che lo ingrandisce già)
-             * lo raggiunge senza aggiungere una riga.
+             * Un solo interruttore in tutta l'app.
              *
              * @param {string} cfg.azione       data-action, come prima
              * @param {string} cfg.etichetta    il concetto, invariato fra i due stati ("Larghezza")

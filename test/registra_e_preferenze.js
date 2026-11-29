@@ -20,20 +20,19 @@ const STATO_V0 = fs.readFileSync(path.join(__dirname, 'dati', 'stato_v0.json'), 
   const sid1 = app.E('state.currentSurveyId');
   // seconda prova = copia della prima, con le preferenze "vecchie" salvate dentro
   app.E(`(() => { const p = state.projects[${JSON.stringify(pid)}]; const s = JSON.parse(JSON.stringify(p.surveys[state.currentSurveyId]));
-    s.settings.audio = true; s.settings.haptic = true; s.settings.gloveMode = false; s.settings.wakeLock = false; s.settings.debugMode = false;
+    s.settings.audio = true; s.settings.haptic = true; s.settings.wakeLock = false; s.settings.debugMode = false;
     s.settings.righeIndiceAnteprima = 3; s.settings.wmsPersonalizzati = []; p.surveys.provaB = s; })()`);
-  app.E('state.settings.audio = false; state.settings.haptic = false; state.settings.gloveMode = true; state.settings.wakeLock = true; state.settings.debugMode = true; state.settings.righeIndiceAnteprima = 7; state.settings.wmsPersonalizzati = [{ nome: "x" }]');
+  app.E('state.settings.audio = false; state.settings.haptic = false; state.settings.wakeLock = true; state.settings.debugMode = true; state.settings.righeIndiceAnteprima = 7; state.settings.wmsPersonalizzati = [{ nome: "x" }]');
   app.E(`syncProjectToActiveState(${JSON.stringify(pid)}, 'provaB')`);
   t('audio resta spento', app.E('state.settings.audio') === false);
   t('vibrazione resta spenta', app.E('state.settings.haptic') === false);
-  t('guanti restano accesi', app.E('state.settings.gloveMode') === true);
   t('schermo sempre acceso resta acceso', app.E('state.settings.wakeLock') === true);
   t('debug resta acceso', app.E('state.settings.debugMode') === true);
   t('righe anteprima indice', app.E('state.settings.righeIndiceAnteprima') === 7);
   t('WMS personalizzati', app.E('state.settings.wmsPersonalizzati.length') === 1);
   t('il passo della prova e\' quello della prova', app.E('state.settings.stepCm') === app.E(`state.projects[${JSON.stringify(pid)}].surveys.provaB.settings.stepCm`));
   app.E(`syncProjectToActiveState(${JSON.stringify(pid)}, ${JSON.stringify(sid1)})`);
-  t('tornando alla prima, ancora uguale', app.E('state.settings.audio') === false && app.E('state.settings.gloveMode') === true);
+  t('tornando alla prima, ancora uguale', app.E('state.settings.audio') === false);
 
   console.log('--- Doppio tocco su Registra ---');
   app.E('state.currentCount = 5');
