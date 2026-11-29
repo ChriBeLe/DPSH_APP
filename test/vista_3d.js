@@ -296,6 +296,11 @@ const $ = (app, id) => app.d.getElementById(id);
   await attesa(700);
   t('«Inquadra le prove» avvicina la vista al corpo indagato anche senza esagerazione', app.E('vista3d.zoom') > 1.5);
 
+  // ---- Il modello si calcola una volta sola ----
+  app.E('apriVista3d()'); const uno = app.E('datiVista3dCorrenti'); app.E('apriVista3d()');
+  t('riaprendo il 3D senza cambiare nulla il modello è lo stesso (non si ricalcola)', app.E(`(() => { apriVista3d(); const a = datiVista3dCorrenti; apriVista3d(); return a === datiVista3dCorrenti; })()`));
+  t('se cambia una prova il modello si rifà', app.E(`(() => { apriVista3d(); const a = datiVista3dCorrenti, s = Object.values(state.projects[state.currentProjectId].surveys).find(x => (x.logs || []).length); s.logs.push({ ...s.logs[s.logs.length - 1] }); apriVista3d(); const b = datiVista3dCorrenti; s.logs.pop(); return a !== b; })()`));
+
   t('l\'app non ha dato errori', app.errori.length === 0);
   if (app.errori.length) console.log('       ', app.errori.slice(0, 3));
   app.chiudi();
