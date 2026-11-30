@@ -42,10 +42,9 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libsoup-3.0-dev libgtk-3-dev librsvg2-dev patchelf
       - run: python build.py
       - run: python app-tauri/prepara.py
-      - uses: tauri-apps/tauri-action@v0
-        with:
-          projectPath: app-tauri
-          tauriScript: cargo tauri
+      - run: cargo install tauri-cli --version "^2" --locked
+      - run: cargo tauri build
+        working-directory: app-tauri
       - uses: actions/upload-artifact@v4
         with:
           name: dpsh-${{ matrix.os }}
