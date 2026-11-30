@@ -221,7 +221,7 @@
                 if (auto && !googleTokenValido() && googleSt.serveTocco) return { ok: false, esito: 'Serve un tocco per riprendere.' };
                 sync.inCorso = true; sync.errore = ''; syncMostraStato();
                 try {
-                    await googleOttieniToken();
+                    await googleOttieniToken(!auto);
                     let piano = await syncPiano(!auto);
                     const v = syncLeggi();
                     const conflitti = piano.voci.filter(i => i.tipo === 'conflitto'), decisioni = piano.voci.filter(i => i.tipo === 'eliminato-qui' || i.tipo === 'manca-su-drive');

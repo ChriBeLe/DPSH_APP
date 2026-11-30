@@ -1,6 +1,6 @@
 # Login Google, chiavi cifrate e sincronizzazione su Drive
 
-Solo nella versione web (https://dpsh.netlify.app o localhost). In APK ed Electron il tasto è spento ("Il login funziona dalla versione web o installata dal browser"). L'app resta offline-first: senza rete o senza account funziona tutta; la sincronizzazione parte quando c'è rete.
+Nella versione web (https://dpsh.netlify.app o localhost) e nella app da PC (Tauri). In APK ed Electron il tasto è spento ("Il login funziona dalla versione web o installata dal browser"). L'app resta offline-first: senza rete o senza account funziona tutta; la sincronizzazione parte quando c'è rete.
 
 ## Come funziona
 
@@ -27,6 +27,14 @@ Automatica (evento `online`, avvio se collegato, ogni 10 minuti): solo carica, s
 2. Schermata di consenso OAuth: aggiungere gli scope `.../auth/drive.appdata` e `.../auth/drive.file`.
 3. Credenziali, ID client OAuth (applicazione web): in **Origini JavaScript autorizzate** mettere `https://dpsh.netlify.app` e gli indirizzi delle anteprime Netlify (`https://<deploy>--dpsh.netlify.app`), più `http://localhost:<porta>` per provare. Nessun URI di reindirizzamento.
 4. Se l'app è in "Test", aggiungere gli utenti di prova; per tutti gli altri serve la pubblicazione della schermata di consenso.
+
+## App da PC (Tauri)
+
+Dentro la finestra Tauri la pagina sta su `http://tauri.localhost`: Google non la accetta come origine e non vuole il login dentro una webview. Per questo il tasto prima era spento ("Non disponibile qui").
+Ora il login lo fa il Rust (`app-tauri/src-tauri/src/google.rs`), come "app installata": apre il browser di sistema, aspetta la risposta su `http://127.0.0.1:<porta a caso>`, scambia il codice con PKCE. Il JS (077) riceve solo il token d'accesso (`invoke('google_token', { interattivo, hint })`); l'uscita chiama `google_esci` (revoca e cancella il file). Il refresh token sta in `google.json` nella cartella dati della app (`%APPDATA%\it.dpsh.app`), così il rinnovo è silenzioso.
+
+Serve un secondo ID client OAuth di tipo **App desktop** nello stesso progetto Google Cloud. ID e secret entrano solo nella build, dai segreti del repository `DPSH_GOOGLE_CLIENT_ID` e `DPSH_GOOGLE_CLIENT_SECRET` (per Google il secret di un'app desktop non è un segreto vero, ma il repository è pubblico). Senza segreti la build va lo stesso e il login dice "serve una versione nuova".
+Con la schermata di consenso in "Test", Google fa scadere il refresh token dopo 7 giorni: poi si tocca di nuovo "Accedi con Google".
 
 ## Limiti noti
 

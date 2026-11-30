@@ -50,6 +50,9 @@ jobs:
       - run: cargo install tauri-cli --version "^2" --locked
       - run: cargo tauri build
         working-directory: app-tauri
+        env:
+          DPSH_GOOGLE_CLIENT_ID: ${{ secrets.DPSH_GOOGLE_CLIENT_ID }}
+          DPSH_GOOGLE_CLIENT_SECRET: ${{ secrets.DPSH_GOOGLE_CLIENT_SECRET }}
       - uses: actions/upload-artifact@v4
         with:
           name: dpsh-${{ matrix.os }}

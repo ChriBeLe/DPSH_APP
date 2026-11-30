@@ -18,6 +18,9 @@ jobs:
     env:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      # Accesso Google della app da PC (app-tauri/src-tauri/src/google.rs). Senza, il login dice "serve una versione nuova".
+      DPSH_GOOGLE_CLIENT_ID: ${{ secrets.DPSH_GOOGLE_CLIENT_ID }}
+      DPSH_GOOGLE_CLIENT_SECRET: ${{ secrets.DPSH_GOOGLE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - name: Manca la chiave di firma?
