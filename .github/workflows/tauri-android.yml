@@ -23,17 +23,13 @@ jobs:
       - run: python3 app-tauri/prepara.py
       - run: cargo install tauri-cli --version "^2" --locked
       - name: Progetto Android (cartella generata, non nel repo)
-        run: cargo tauri android init --ci
+        run: NDK_HOME="$ANDROID_NDK_HOME" cargo tauri android init --ci
         working-directory: app-tauri
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
       # APK di debug: firmato con la chiave di debug, quindi si installa subito sul telefono.
       # Per il Play Store servirà una chiave di rilascio vera, scelta di Romeo.
       - name: APK
-        run: cargo tauri android build --apk --debug --target aarch64 --ci
+        run: NDK_HOME="$ANDROID_NDK_HOME" cargo tauri android build --apk --debug --target aarch64 --ci
         working-directory: app-tauri
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
       - uses: actions/upload-artifact@v4
         with:
           name: dpsh-android-apk
