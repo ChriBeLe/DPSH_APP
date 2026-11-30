@@ -142,9 +142,11 @@ const PRE = { header: { committente: '', comune: '', provaNr: '1' }, instrument:
     t('poi il salvataggio riparte, nel formato ' + V, dopo.versioneSchema === V);
     const prima = JSON.parse(STATO_V0);
     // Il primo salvataggio copia le preferenze dell'app nella prova aperta: c'è anche il tasto
-    // Registra (true), che per la 2 → 3 è il valore di tutti.
-    const dopoSenzaPreferenza = JSON.parse(JSON.stringify(dopo.projects, (k, v) => (k === 'tastoRegistraVisibile' ? undefined : v)));
-    t('con gli stessi progetti, prove e intervalli di prima', uguali(dopoSenzaPreferenza, comeDopoLa2a3(prima.projects)));
+    // Registra (true), che per la 2 → 3 è il valore di tutti, e la palette, che dal 30/11/2026 passa
+    // una volta sola da Antracite a Morbido (preferenza dell'app, pezzo 072d).
+    const dopoSenzaPreferenza = JSON.parse(JSON.stringify(dopo.projects, (k, v) => (k === 'tastoRegistraVisibile' || k === 'themeHue' ? undefined : v)));
+    const primaSenzaPalette = JSON.parse(JSON.stringify(prima.projects, (k, v) => (k === 'themeHue' ? undefined : v)));
+    t('con gli stessi progetti, prove e intervalli di prima', uguali(dopoSenzaPreferenza, comeDopoLa2a3(primaSenzaPalette)));
     t('e la stessa libreria di template', JSON.stringify(dopo.reportTemplates) === JSON.stringify(prima.reportTemplates));
     app.chiudi();
     // Riaprendo, dati già nuovi: nessuna copia in più, nessuna attesa.
