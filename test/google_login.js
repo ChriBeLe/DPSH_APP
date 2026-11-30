@@ -87,6 +87,33 @@ const tuttoLocalStorage = (app) => JSON.stringify(Object.fromEntries(Array.from(
   t('Capacitor (APK): tasto disattivato', app.d.getElementById('btnGoogleAccedi').disabled === true);
   app.chiudi();
 
+  console.log('--- App da PC (Tauri): il login passa dal Rust, niente script di Google ---');
+  const g5 = creaGoogleFinto();
+  const chiamate = [];
+  let pcRifiuta = false;
+  app = await avviaApp({ stato: null, primaDellApp: w => { g5.installa(w); w.__TAURI__ = { core: { invoke: async (cmd, args) => {
+    chiamate.push({ cmd, args });
+    if (cmd === 'google_token') { if (pcRifiuta) throw 'Tocca «Accedi con Google» per riprendere.'; g5.tokenValidi.add('tok_pc'); return { access_token: 'tok_pc', expires_in: 3600 }; }
+    return null;
+  } } }; } });
+  const b5 = app.d.getElementById('btnGoogleAccedi');
+  t('tasto attivo nella app da PC', b5.disabled === false);
+  b5.click();
+  await app.attesa(300);
+  t('chiede il token al Rust con interattivo=true, nessuno script di Google', chiamate[0] && chiamate[0].cmd === 'google_token' && chiamate[0].args.interattivo === true && g5.gisCaricato === 0);
+  t('collegato con l\'account letto da Drive', /Collegato: geologo@example\.com/.test(app.d.getElementById('lblGoogleStato').textContent));
+  app.E('googleSt.scade = 0');
+  await app.E(`googleFetch('https://www.googleapis.com/drive/v3/about?fields=user')`);
+  t('rinnovo in silenzio: interattivo=false, con l\'email come suggerimento', chiamate.some(c => c.cmd === 'google_token' && c.args.interattivo === false && c.args.hint === 'geologo@example.com'));
+  pcRifiuta = true; app.E('googleSt.scade = 0');
+  let e5 = '';
+  try { await app.E('googleOttieniToken()'); } catch (e) { e5 = e.message; }
+  t('errore dal Rust: messaggio chiaro e «serve un tocco»', /Accedi con Google/.test(e5) && app.E('googleSt.serveTocco') === true);
+  app.E('googleEsci()');
+  await app.attesa(50);
+  t('«Esci» avvisa il Rust (revoca e toglie il file)', chiamate.some(c => c.cmd === 'google_esci'));
+  app.chiudi();
+
   console.log('\n' + ok + ' ok, ' + ko + ' ko');
   process.exit(ko ? 1 : 0);
 })().catch(e => { console.log('KO  errore nel test: ' + (e && e.stack || e)); process.exit(1); });

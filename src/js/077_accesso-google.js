@@ -12,6 +12,8 @@
             //    il prossimo tocco dell'utente invece di aprire finestre a sorpresa.
             //  - In localStorage resta solo il segno «collegato» con email e nome (per mostrarli).
             //  - Il login c'è solo su https o localhost: nell'APK (file://) e in Electron il tasto è spento.
+            //  - Nella app da PC (Tauri) Google non accetta la pagina interna: il login lo fa il Rust
+            //    (app-tauri/src-tauri/src/google.rs) nel browser di sistema, e qui arriva solo il token.
             // Il Client ID è pubblico (non è un segreto): identifica l'app, non dà nessun accesso da solo.
             const GOOGLE_CLIENT_ID = '43317256953-s1v0k8dpivor9i9ph899v0jbmof29nk4.apps.googleusercontent.com';
             const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
@@ -24,9 +26,15 @@
             const googleAgganci = { dopoLogin: [], dopoEsci: [], altroAccount: [], statoCambiato: [] };
             const googleChiama = (lista, ...args) => (googleAgganci[lista] || []).forEach(f => { try { f(...args); } catch (e) { ignoraErrore('google/aggancio ' + lista, e); } });
 
-            /** Vero se qui il login ha senso: pagina su https o localhost, non APK né Electron. */
+            /** Vero nella app da PC (Tauri): lì il login passa dal Rust. Non su Android. */
+            function googleTauri() {
+                try { return !!(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) && !/Android/i.test(navigator.userAgent || ''); } catch (e) { return false; }
+            }
+
+            /** Vero se qui il login ha senso: pagina su https o localhost, o app da PC; non APK né Electron. */
             function googleAmmesso() {
                 try {
+                    if (googleTauri()) return true;
                     if (window.Capacitor || window.cordova || window.electronAPI || /Electron\//.test(navigator.userAgent || '')) return false;
                     const h = location.hostname;
                     return location.protocol === 'https:' || h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
@@ -68,14 +76,21 @@
 
             /** Un token d'accesso valido. Se quello in memoria è scaduto lo chiede in silenzio (prompt ''):
              * se Google ha bisogno di un tocco dell'utente il browser può rifiutare la finestra; in quel caso
-             * googleSt.serveTocco resta vero e la sincronizzazione automatica smette di insistere. */
-            async function googleOttieniToken() {
+             * googleSt.serveTocco resta vero e la sincronizzazione automatica smette di insistere.
+             * interattivo: chiamata da un tocco; nella app da PC solo allora si apre il browser per il login. */
+            async function googleOttieniToken(interattivo) {
                 if (!googleAmmesso()) throw new Error(GOOGLE_NON_DISPONIBILE);
                 if (googleTokenValido()) return googleSt.token;
                 if (googleSt.richiesta) return googleSt.richiesta;
                 googleSt.richiesta = (async () => {
+                    let risposta;
+                    if (googleTauri()) {
+                        if (!googleInRete()) throw new Error('Serve internet per accedere con Google.');
+                        const segno = googleSegno();
+                        try { risposta = await window.__TAURI__.core.invoke('google_token', { interattivo: !!interattivo, hint: (segno && segno.email) || null }); } catch (e) { throw new Error(String((e && e.message) || e || 'Accesso non riuscito.').slice(0, 200)); }
+                    } else {
                     await googleCaricaGis();
-                    const risposta = await new Promise((ok, no) => {
+                    risposta = await new Promise((ok, no) => {
                         if (!googleSt.client) {
                             googleSt.client = window.google.accounts.oauth2.initTokenClient({
                                 client_id: GOOGLE_CLIENT_ID, scope: GOOGLE_SCOPE, prompt: '',
@@ -87,6 +102,7 @@
                         const segno = googleSegno();
                         try { googleSt.client.requestAccessToken(Object.assign({ prompt: '' }, segno && segno.email ? { hint: segno.email } : {})); } catch (e) { no(e); }
                     });
+                    }
                     if (!risposta || risposta.error || !risposta.access_token) throw new Error('Google non ha concesso l\'accesso' + (risposta && risposta.error ? ' (' + String(risposta.error).slice(0, 60) + ')' : '') + '.');
                     googleSt.token = risposta.access_token;
                     googleSt.scade = Date.now() + Math.max(60, Number(risposta.expires_in) || 3600) * 1000;
@@ -124,7 +140,7 @@
                 if (!googleAmmesso()) return { ok: false, motivo: GOOGLE_NON_DISPONIBILE };
                 if (!googleInRete()) return { ok: false, motivo: 'Serve internet per accedere con Google.' };
                 try {
-                    await googleOttieniToken();
+                    await googleOttieniToken(true);
                     let utente = { email: '', nome: '' };
                     try { utente = await googleLeggiUtente(); } catch (e) { ignoraErrore('google/utente', e); }
                     const prima = googleSegno();
@@ -145,6 +161,7 @@
             function googleEsci() {
                 const token = googleSt.token;
                 googleSt.token = null; googleSt.scade = 0; googleSt.serveTocco = false;
+                if (googleTauri()) { try { window.__TAURI__.core.invoke('google_esci').catch(e => ignoraErrore('google/esci-pc', e)); } catch (e) { ignoraErrore('google/esci-pc', e); } }
                 try { if (token && window.google && window.google.accounts && window.google.accounts.oauth2) window.google.accounts.oauth2.revoke(token, () => {}); } catch (e) { ignoraErrore('google/revoca', e); }
                 googleScriviSegno(null);
                 googleChiama('dopoEsci');
