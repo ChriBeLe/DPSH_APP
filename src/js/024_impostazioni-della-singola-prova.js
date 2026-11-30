@@ -605,7 +605,7 @@
                     // linea, ha le azioni di progetto (note comprese).
                     card.innerHTML = `
                         <button type="button" class="card-progetto-apri btn-open-project" data-id="${testoHtml(projId)}" aria-label="Apri ${esc(nome)}">
-                            ${vistaHome === 'griglia' && typeof htmlAnteprimaProgetto === 'function' ? htmlAnteprimaProgetto(projId) : ''}
+                            ${vistaHome !== 'mappa' && typeof htmlAnteprimaProgetto === 'function' ? htmlAnteprimaProgetto(projId) : ''}
                             <span class="card-progetto-riga1">
                                 <span class="card-progetto-nome">${esc(nome)}</span>
                                 ${statoProgetto ? `<span class="card-progetto-stato" style="color: ${statoProgetto.colore}; background: ${statoProgetto.sfondo};">${statoProgetto.etichetta}</span>` : ''}

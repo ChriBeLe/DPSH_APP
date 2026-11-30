@@ -21,10 +21,7 @@
     /* Il contenuto usa tutta la finestra, con un tetto sugli schermi molto larghi */
     main { max-width: 1760px; }
 
-    /* Home: i comandi non escono più dalla finestra */
-    .home { grid-template-columns: minmax(130px, 1fr) minmax(160px, 420px) auto; }
-    .home-comandi { gap: 6px; }
-    .home-comandi .bt { padding: 0 var(--sp-3); }
+    /* Home: la griglia (righe e colonne) la decide lo stile «Morbido», src/css/07_stile-morbido.css. */
 
     /* Mai un box dentro un altro box (regola di Romeo, 30/11/2026): nel Registro la legenda e la tabella
        stanno nella card senza bordo e senza fondo proprio; le separa una riga. */
@@ -37,16 +34,11 @@
     .bt-icona .ico, .chiudi-x .ico { width: 16px; height: 16px; }
     .bt .ico, .pc-lato .ico { width: 16px; height: 16px; }
 
-    /* Home: riga «Recenti», senza bordi né fondo: testo su una linea, separata da una riga sottile */
-    .home-recenti { grid-column: 1 / -1; grid-row: 2;
-        }
-    #viewHome #homePromemoriaBackup { grid-row: 3; }
-    #viewHome #homeOrdineProgetti, #viewHome #homeVistaProgetti { grid-row: 4; }
-    #viewHome #homeProjectsContainer, #viewHome #homeMappaProgetti, #viewHome #homeMappaNota { grid-row: 5; }
-    .home-recenti { display: flex; align-items: baseline; gap: var(--sp-4); flex-wrap: wrap; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
+    /* Home: riga «Recenti» (gli ultimi 3 progetti). Tre tasti bianchi e tondi, la riga non ha fondo. */
+    .home-recenti { display: flex; align-items: stretch; gap: var(--sp-3); flex-wrap: wrap; }
     .home-recenti[hidden] { display: none; }
-    .home-recenti-titolo { margin: 0; font-size: var(--fs-didascalia); font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); }
-    .home-recenti button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 280px; padding: 4px 8px; border: none; border-radius: var(--radius-sm); background: none; font: inherit; color: var(--text-main); text-align: left; cursor: pointer; }
+    .home-recenti-titolo { flex-basis: 100%; margin: 0 0 -4px 4px; font-size: var(--fs-didascalia); font-weight: 700; color: var(--text-muted); }
+    .home-recenti button { flex: 1 1 200px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; max-width: 360px; padding: 12px 16px; border: none; border-radius: var(--radius-lg); background: var(--bg-card); box-shadow: var(--shadow-sm); font: inherit; color: var(--text-main); text-align: left; cursor: pointer; }
     .home-recenti button:hover { background: var(--bg-card-hover); }
     .home-recenti strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-testo); }
     .home-recenti span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-didascalia); color: var(--text-muted); }

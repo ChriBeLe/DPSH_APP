@@ -123,7 +123,7 @@
                 // questa riga, ogni prova riportava a galla la palette che era attiva quando è stata
                 // creata (salvata per errore dentro la stessa fotografia di impostazioni del passo di
                 // misura ecc.), dando l'impressione che il tema "cambiasse da una prova all'altra".
-                const globalThemeHue = (state.settings && state.settings.themeHue !== undefined) ? state.settings.themeHue : 'antracite';
+                const globalThemeHue = (state.settings && state.settings.themeHue !== undefined) ? state.settings.themeHue : 'morbido';
                 const globalTastoRegistra = !(state.settings && state.settings.tastoRegistraVisibile === false);
                 const globalIntegratedChart = (state.settings && state.settings.integratedChart !== undefined) ? state.settings.integratedChart : true;
                 const globalRegistroEspanso = !!(state.settings && state.settings.registroEspanso === true);

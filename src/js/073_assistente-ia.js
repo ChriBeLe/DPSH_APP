@@ -515,7 +515,7 @@
                     saveState(); return { ok: true };
                 } },
                 // --- strumento, preferenze, progetto, note, GPS ---
-                { n: 'leggi_strumento_e_preferenze', d: 'Legge i dati dello strumento della prova aperta e le preferenze dell\'app.', p: {}, run: () => ({ strumento: state.instrument, passoCm: state.settings.stepCm, operatore: state.settings.operator, vibrazione: !!state.settings.haptic, bip: !!state.settings.audio, schermoAcceso: !!state.settings.wakeLock, tema: state.settings.darkMode ? 'scuro' : 'chiaro', tastoRegistra: state.settings.tastoRegistraVisibile !== false }) },
+                { n: 'leggi_strumento_e_preferenze', d: 'Legge i dati dello strumento della prova aperta e le preferenze dell\'app.', p: {}, run: () => ({ strumento: state.instrument, passoCm: state.settings.stepCm, operatore: state.settings.operator, vibrazione: !!state.settings.haptic, bip: !!state.settings.audio, schermoAcceso: !!state.settings.wakeLock, tema: temaScelto(), colore: state.settings.themeHue || 'morbido', tastoRegistra: state.settings.tastoRegistraVisibile !== false }) },
                 { n: 'modifica_strumento', d: 'Cambia un dato dello strumento della prova aperta: pesoMassa, pesoAsta, lunghAsta, cambioAsta, pesoSistema, volata, passo, areaPunta, angoloPunta (numeri positivi).', p: { campo: { type: 'string', enum: ['pesoMassa', 'pesoAsta', 'lunghAsta', 'cambioAsta', 'pesoSistema', 'volata', 'passo', 'areaPunta', 'angoloPunta'] }, valore: { type: 'number' } }, req: ['campo', 'valore'], w: true,
                   ds: a => `Strumento: impostare ${a.campo} a ${a.valore}`, run: a => {
                     if (!state.currentSurveyId) throw new Error('Apri prima una prova.');
@@ -523,11 +523,15 @@
                     if (!(typeof a.valore === 'number' && isFinite(a.valore) && a.valore > 0 && a.valore < 10000)) throw new Error('Il valore deve essere un numero positivo.');
                     state.instrument[a.campo] = a.valore; saveState(); updateUI(); return { ok: true };
                 } },
-                { n: 'imposta_preferenza', d: 'Cambia una preferenza dell\'app: vibrazione, bip, schermo_acceso, tasto_registra (valore true/false) oppure tema (valore «chiaro» o «scuro»).', p: { nome: { type: 'string', enum: ['vibrazione', 'bip', 'schermo_acceso', 'guanti', 'tasto_registra', 'tema'] }, valore: { type: 'string' } }, req: ['nome', 'valore'], w: true,
+                { n: 'imposta_preferenza', d: 'Cambia una preferenza dell\'app: vibrazione, bip, schermo_acceso, tasto_registra (valore true/false) oppure tema (valore «sistema», «chiaro» o «scuro») oppure colore (valore: ' + THEME_HUES.map(h => h.id).join(', ') + ').', p: { nome: { type: 'string', enum: ['vibrazione', 'bip', 'schermo_acceso', 'tasto_registra', 'tema', 'colore'] }, valore: { type: 'string' } }, req: ['nome', 'valore'], w: true,
                   ds: a => `Preferenza «${a.nome}»: ${a.valore}`, run: a => {
                     if (a.nome === 'tema') {
-                        const scuro = a.valore === 'scuro'; if (a.valore !== 'scuro' && a.valore !== 'chiaro') throw new Error('Il tema è «chiaro» o «scuro».');
-                        if (!!state.settings.darkMode !== scuro) document.getElementById('btnThemeToggle').click(); return { ok: true };
+                        if (!['sistema', 'chiaro', 'scuro'].includes(a.valore)) throw new Error('Il tema è «sistema», «chiaro» o «scuro».');
+                        impostaTema(a.valore); return { ok: true };
+                    }
+                    if (a.nome === 'colore') {
+                        if (!THEME_HUES.some(h => h.id === a.valore)) throw new Error('Colore sconosciuto.');
+                        state.settings.themeHue = a.valore; updateUI(); saveState(); return { ok: true };
                     }
                     const id = { vibrazione: 'chkHaptic', bip: 'chkAudio', schermo_acceso: 'chkWakeLock', tasto_registra: 'chkTastoRegistra' }[a.nome];
                     const el = id && document.getElementById(id); if (!el) throw new Error('Preferenza sconosciuta.');
@@ -588,7 +592,7 @@
                 // così l'assistente può fare in più passaggi tutto ciò che si fa a mano. Le cose che
                 // eliminano o azzerano restano escluse (si usano gli strumenti dedicati o si fa a mano).
                 { n: 'leggi_schermata', d: 'Elenca cosa si vede ora: schermata, finestra aperta e i suoi controlli (pulsanti, campi, interruttori, menu) con un id da usare in clicca e compila_campo. Chiamala di nuovo dopo ogni azione: gli id cambiano.', p: {}, run: () => {
-                    const aperte = Array.from(document.querySelectorAll('.modal.open, .drawer.open')).filter(e => !e.closest('#aiPannello, #aiWizOverlay'));
+                    const aperte = Array.from(document.querySelectorAll('.modal.open, .imp.open')).filter(e => !e.closest('#aiPannello, #aiWizOverlay'));
                     const radice = aperte.length ? aperte[aperte.length - 1] : (document.getElementById(({ home: 'viewHome', project: 'viewProject', field: 'viewField' })[(state.uiState || {}).currentView]) || document.body);
                     aiUiMappa = [];
                     Array.from(radice.querySelectorAll('button, input, select, textarea, [role=button], [role=menuitem]')).forEach(e => {

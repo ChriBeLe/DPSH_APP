@@ -33,28 +33,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();
 
-/* Tema: segue il sistema, finché Romeo non lo cambia a mano (tasto sole/luna o interruttore). */
-(function () {
-    'use strict';
-    var MAN = 'dpsh.temaManuale';
-    function manuale() { try { return localStorage.getItem(MAN) === '1'; } catch (e) { return false; } }
-    function segna() { try { localStorage.setItem(MAN, '1'); } catch (e) {} }
-    function sistemaScuro() { return !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); }
-    function applica() {
-        var chk = document.getElementById('chkDarkMode');
-        if (manuale() || !chk || chk.checked === sistemaScuro()) return;
-        chk.checked = sistemaScuro();
-        chk.dispatchEvent(new Event('change'));
-    }
-    function avvia() {
-        var chk = document.getElementById('chkDarkMode'), tasto = document.getElementById('btnThemeToggle');
-        if (chk) chk.addEventListener('change', function (e) { if (e.isTrusted) segna(); });
-        if (tasto) tasto.addEventListener('click', segna);
-        setTimeout(applica, 400);
-        if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', applica);
-    }
-    if (document.readyState === 'complete') avvia(); else window.addEventListener('load', avvia);
-})();
+/* Tema: segue il sistema finché non si sceglie a mano. Ora lo fa l'app stessa (js/072d), anche nel web e nell'APK. */
 
 /* Home: una riga con gli ultimi 3 progetti modificati, sopra l'elenco completo. */
 (function () {

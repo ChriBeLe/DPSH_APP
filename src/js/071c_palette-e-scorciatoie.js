@@ -21,7 +21,7 @@
                     ['Ovunque', 'Ricevi un progetto', '', clicSu('btnHomeImportProject'), true, 'i-upload'],
                     ['Ovunque', 'Leggi codici QR (ricevi un progetto piccolo)', '', () => apriQr(null, 'leggi'), true, 'i-camera'],
                     ['Ovunque', 'Impostazioni', '', openDrawer, true, 'i-settings'],
-                    ['Ovunque', 'Alterna tema chiaro e scuro', '', clicSu('btnThemeToggle'), true, 'i-moon'],
+                    ['Ovunque', 'Alterna tema chiaro e scuro', '', () => impostaTema(state.settings.darkMode ? 'chiaro' : 'scuro'), true, 'i-moon'],
                     ['Ovunque', 'Template di report', '', clicSu('btnOpenReportTemplatesHome'), true, 'i-layout-pagina'],
                     ['Ovunque', 'Riepilogo della giornata', '', () => apriRiepilogoGiornata(), true, 'i-clipboard'],
                     ['Ovunque', 'Archivio litologico', '', clicSu('btnOpenArchiveManagerHome'), true, 'i-database'],
@@ -95,6 +95,7 @@
             // Porta il cursore su un'impostazione del cassetto e la fa lampeggiare.
             function vaiAImpostazione(el) {
                 openDrawer();
+                mostraGruppoImpostazioni(gruppoDiImpostazione(el));
                 const riga = el.closest('.setting-row') || el.closest('.drawer-section') || el;
                 setTimeout(() => {
                     if (riga.scrollIntoView) riga.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -362,7 +363,7 @@
                     e.preventDefault();
                     return omnibarAperta() ? chiudiPalette() : apriPalette();
                 }
-                if (document.querySelector('.modal.open, .drawer.open')) return;
+                if (document.querySelector('.modal.open, .imp.open')) return;
                 const vista = state.uiState.currentView;
                 if (ctrl && k === 'e' && vista !== 'home') { e.preventDefault(); document.getElementById('pcBtnConsegna').click(); return; }
                 if (ctrl && k === 'i' && vista === 'field') { e.preventDefault(); openBulkImportModal(); return; }

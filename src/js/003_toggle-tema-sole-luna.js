@@ -4,6 +4,7 @@
             function syncThemeToggleLabel() {
                 const isLight = document.documentElement.getAttribute('data-theme') === 'light';
                 if (lblThemeToggle) lblThemeToggle.textContent = isLight ? 'Chiaro' : 'Scuro';
+                if (typeof aggiornaSegmentiTema === 'function') aggiornaSegmentiTema();
             }
             if (btnThemeToggle) {
                 btnThemeToggle.addEventListener('click', () => {

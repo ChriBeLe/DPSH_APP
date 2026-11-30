@@ -3,7 +3,7 @@
 //  - tre schede: Anteprime | Elenco | Mappa; la prima volta «Anteprime» (scelta di Romeo);
 //  - la scelta resta nel browser (dpsh.vistaHome), non nei dati del progetto;
 //  - Anteprime: ogni card ha il riquadro della miniatura (o «Senza GPS");
-//  - Elenco: le righe di sempre, senza riquadro;
+//  - Elenco: le righe di sempre, con la miniatura piccola a sinistra (scelta di Romeo, 30/11/2026);
 //  - Mappa: niente card, il riquadro della mappa e sotto i progetti senza GPS;
 //  - le miniature non entrano nei dati (non cambia il formato, niente modifica);
 //  - l'assistente IA cambia vista e legge lo stato delle anteprime.
@@ -40,7 +40,7 @@ const chiudiAvvisi = async app => { for (let i = 0; i < 3 && app.dialogo(); i++)
   console.log('--- Elenco ---');
   clic(app, schede[1]);
   await attesa(50);
-  t('Elenco: le righe di sempre, senza riquadro', cont.dataset.vista === 'elenco' && cont.querySelectorAll('.card-progetto').length === 2 && !cont.querySelector('.card-progetto-anteprima'));
+  t('Elenco: le righe di sempre, con la miniatura piccola', cont.dataset.vista === 'elenco' && cont.querySelectorAll('.card-progetto').length === 2 && cont.querySelectorAll('.card-progetto-anteprima').length === 2);
   t('la scelta resta nel browser', app.w.localStorage.getItem('dpsh.vistaHome') === 'elenco');
 
   console.log('--- Mappa ---');

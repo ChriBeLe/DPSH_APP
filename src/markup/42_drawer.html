@@ -1,290 +1,239 @@
 
-    <!-- DRAWER MENU "IMPOSTAZIONI": preferenze dell'app, spazio occupato, backup e reset.
-         Si chiamava "Cantiere & Impostazioni", ma cantiere, falda e strumento sono dati della
-         singola prova e da tempo vivono altrove (vedi i commenti 1-3 qui sotto): il nome
-         prometteva cose che qui dentro non ci sono più. -->
+    <!-- IMPOSTAZIONI (rifatte da zero il 30/11/2026, stile «Morbido» scelto da Romeo).
+         Una pagina: a sinistra i gruppi, a destra il gruppo scelto. Sul telefono prima l'elenco dei
+         gruppi, poi la pagina del gruppo con la freccia indietro. Solo preferenze dell'app: i dati della
+         prova stanno nella scheda della prova.
+         Gli id dei controlli sono quelli di sempre: li usano il codice, la ricerca (Ctrl K) e l'assistente IA.
+         Regola di Romeo: mai un riquadro dentro un altro. Ogni gruppo ha UNA superficie bianca con righe
+         separate da una linea; dentro solo testo, interruttori e tasti. Il gruppo che si vede lo sceglie
+         il pezzo js/071zb_impostazioni-a-gruppi.js. -->
     <div class="drawer-overlay" id="drawerOverlay"></div>
-    <div class="drawer" id="drawerMenu" role="dialog" aria-modal="true" aria-labelledby="drawerMenuTitolo">
-        <div class="drawer-header">
-            <div class="drawer-title c-riga2" id="drawerMenuTitolo">
-                <div class="c-riga-q30-sfondo">
-                    <svg class="ico c-accento"><use href="#i-settings"/></svg>
-                </div>
-                Impostazioni
+    <div class="imp" id="drawerMenu" role="dialog" aria-modal="true" aria-labelledby="drawerMenuTitolo" data-gruppo-aperto="">
+        <nav class="imp-lato" aria-label="Gruppi delle impostazioni">
+            <div class="imp-testa">
+                <button type="button" class="imp-tondo" id="btnCloseDrawer" aria-label="Chiudi le impostazioni" title="Chiudi (Esc)"><svg class="ico"><use href="#i-back"/></svg></button>
+                <h1 class="imp-titolo drawer-title" id="drawerMenuTitolo">Impostazioni</h1>
             </div>
-            <button class="btn-icon btn-icon-sm" id="btnCloseDrawer" aria-label="Chiudi"><svg class="ico"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="drawer-body">
-            
-            <!-- I dati della prova (intestazione, strumento) stanno nella scheda della prova; la falda nel
-                 suo ⋯. Qui solo preferenze dell'app. -->
-
-            <!-- 4. PREFERENZE DI CAMPO -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-ruler"/></svg> In campo</div>
-
-                <div class="setting-row">
-                    <div class="setting-text">
-                        <div class="setting-label">Vibrazione Tattile</div>
-                        <div class="setting-desc">Conferma ogni colpo con un impulso, utile con il rumore del cantiere.</div>
-                    </div>
-                    <label class="switch setting-control">
-                        <input type="checkbox" id="chkHaptic" checked>
-                        <span class="switch-visual"></span>
-                    </label>
-                </div>
-
-                <div class="setting-row">
-                    <div class="setting-text">
-                        <div class="setting-label">Bip Sonoro</div>
-                        <div class="setting-desc">Segnale acustico a ogni conteggio.</div>
-                    </div>
-                    <label class="switch setting-control">
-                        <input type="checkbox" id="chkAudio" checked>
-                        <span class="switch-visual"></span>
-                    </label>
-                </div>
-
-                <div class="setting-row">
-                    <div class="setting-text">
-                        <div class="setting-label">Schermo Sempre Acceso</div>
-                        <div class="setting-desc">Impedisce lo spegnimento durante la prova.</div>
-                    </div>
-                    <label class="switch setting-control">
-                        <input type="checkbox" id="chkWakeLock" checked>
-                        <span class="switch-visual"></span>
-                    </label>
-                </div>
-
-                <div class="setting-row">
-                    <div class="setting-text">
-                        <div class="setting-label">Tasto «Registra»</div>
-                        <div class="setting-desc">Sotto il contatore. Senza, si registra tenendo premuto +1.</div>
-                    </div>
-                    <label class="switch setting-control">
-                        <input type="checkbox" id="chkTastoRegistra" checked>
-                        <span class="switch-visual"></span>
-                    </label>
-                </div>
+            <div class="imp-gruppi">
+                <button type="button" class="imp-voce" data-imp-vai="generale"><svg class="ico"><use href="#i-eye"/></svg><span><strong>Generale</strong><small>Tema e colori</small></span></button>
+                <button type="button" class="imp-voce" data-imp-vai="campo"><svg class="ico"><use href="#i-ruler"/></svg><span><strong>In campo</strong><small>Vibrazione, bip, schermo</small></span></button>
+                <button type="button" class="imp-voce" data-imp-vai="dati"><svg class="ico"><use href="#i-database"/></svg><span><strong>Dati e copie</strong><small>Spazio, copie, backup, libreria</small></span></button>
+                <button type="button" class="imp-voce" data-imp-vai="account" id="vociAccountGoogle"><svg class="ico"><use href="#i-user"/></svg><span><strong>Account</strong><small>Google Drive</small></span></button>
+                <button type="button" class="imp-voce" data-imp-vai="assistente"><svg class="ico"><use href="#i-sparkles"/></svg><span><strong>Assistente IA</strong><small>Bolla e provider</small></span></button>
+                <button type="button" class="imp-voce" data-imp-vai="avanzate"><svg class="ico"><use href="#i-flask"/></svg><span><strong>Avanzate</strong><small>Debug, diagnostica, reset</small></span></button>
             </div>
+            <p class="imp-versione">DPSH · versione <span id="lblVersioneApp">—</span><br>Indicala quando segnali un problema.</p>
+        </nav>
 
-            <!-- 6. SPAZIO OCCUPATO (richiesto esplicitamente: "un posto dove vedere la cartella in
-                 cui stanno venendo salvati i dati in locale, quanto sta venendo occupato, lo spazio
-                 totale del disco"). Messa PRIMA del Backup di proposito: se lo spazio sta finendo,
-                 la reazione giusta è esportare un backup, che è il bottone subito sotto.
-                 Nota su "la cartella": un'app web non conosce, e non può conoscere, un percorso su
-                 disco — i dati vivono nell'area privata dell'app (dentro l'APK) gestita dal sistema.
-                 Invece di inventare un percorso che poi non troveresti, qui si spiega dove stanno
-                 davvero e si mostrano i numeri che contano. -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-database"/></svg> Spazio occupato</div>
-                <div id="spazioRiepilogo" class="menu-did-muto">Calcolo in corso…</div>
-                <div class="menu-sfondo-bordo">
-                    <div id="spazioBarra" class="menu-sfondo"></div>
-                </div>
-                <div id="spazioDettaglio" class="menu-did-muto2"></div>
-                <div id="spazioErrori" class="menu-did-muto-mt"></div>
-                <div class="c-griglia">
-                    <button class="btn-action menu-did-sfondo-bordo" id="btnSpazioRicalcola">
-                        <svg class="ico"><use href="#i-reset"/></svg> Ricalcola
-                    </button>
-                    <button class="btn-action menu-did-sfondo-bordo" id="btnSpazioPulisciOrfane">
-                        <svg class="ico"><use href="#i-trash"/></svg> Foto orfane
-                    </button>
-                </div>
-                <div class="menu-did-muto3">
-                    I dati restano su questo dispositivo, nell'area privata dell'app: nessuna cartella da aprire con un gestore file, e disinstallando l'app vengono rimossi. L'unico modo per portarli altrove è <strong>Esporta</strong> qui sotto.
-                </div>
-            </div>
+        <div class="imp-pagine drawer-body">
 
-            <!-- COPIE AUTOMATICHE (voce 11): l'app salva da sola i dati dei progetti ogni 5 minuti di
-                 lavoro e prima di ogni cancellazione. Qui si vede quando è stata fatta l'ultima e si apre
-                 la cronologia, da cui si ripristina anche un progetto eliminato. Messa prima del Backup:
-                 le copie sono la rete per gli errori, il backup quella per il telefono perso. -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-reset"/></svg> Copie automatiche</div>
-                <div id="lblCopieRiepilogo" class="menu-did-muto3">Nessuna copia ancora.</div>
-                <button class="btn-action menu-did-sfondo-bordo2" id="btnApriCronologia">
-                    <svg class="ico"><use href="#i-list"/></svg> Copie automatiche e ripristino
-                </button>
-            </div>
-
-            <!-- 7. BACKUP COMPLETO -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-file"/></svg> Copia di tutti i progetti</div>
-                <div class="menu-did-muto3">
-                    Salva o ripristina <strong>tutti</strong> i progetti in un unico file.
-                </div>
-                <div id="lblUltimoBackup" class="menu-did"></div>
-                <div class="c-griglia">
-                    <button class="btn-action menu-did-sfondo-bordo3" id="btnExportGlobalJson">
-                        <svg class="ico"><use href="#i-download"/></svg> Esporta
-                    </button>
-                    <button class="btn-action menu-did-sfondo-bordo" id="btnImportGlobalJson">
-                        <svg class="ico"><use href="#i-upload"/></svg> Importa
-                    </button>
-                    <input type="file" id="fileImportJson" accept=".json,application/json,.zip,application/zip" style="display:none;">
-                </div>
-            </div>
-
-            <!-- LIBRERIA (Fase 5): template e archivio litologico, condivisi tra i progetti. Prima si
-                 raggiungevano solo dalla Home. -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-layers"/></svg> Libreria</div>
-                <button class="btn-action menu-x" id="btnDrawerTemplate"><svg class="ico"><use href="#i-layout-pagina"/></svg> Template di report e dell'indice</button>
-                <button class="btn-action menu-x" id="btnDrawerArchivio"><svg class="ico"><use href="#i-database"/></svg> Archivio litologico</button>
-            </div>
-
-            <!-- ACCOUNT GOOGLE (versione web): login con Google Identity Services, chiavi API cifrate su Drive e
-                 sincronizzazione dei progetti. Le parti sono in js/077 (login), 078 (chiavi) e 079 (sincronizzazione).
-                 Senza rete, o fuori dalla versione web (APK, Electron), il tasto è spento e l'app funziona come sempre. -->
-            <div class="drawer-section" id="sezioneAccountGoogle">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-user"/></svg> Account Google</div>
-                <div id="lblGoogleStato" class="menu-did-muto">Non collegato</div>
-                <div id="lblGoogleSpiega" class="menu-did-muto2"></div>
-                <button class="btn-action menu-x" id="btnGoogleAccedi"><svg class="ico"><use href="#i-user"/></svg> Accedi con Google</button>
-                <button class="btn-action menu-x" id="btnGoogleEsci" style="display:none"><svg class="ico"><use href="#i-x"/></svg> Esci da Google</button>
-                <div id="boxGoogleCollegato" style="display:none">
-                    <div id="lblSyncStato" class="menu-did-muto-mt"></div>
-                    <button class="btn-action menu-x" id="btnSyncOra"><svg class="ico"><use href="#i-reset"/></svg> Sincronizza ora</button>
-                    <button class="btn-action menu-x" id="btnChiaviDrive"><svg class="ico"><use href="#i-lock"/></svg> Chiavi API su Drive <span id="lblChiaviDrive" class="menu-x2"></span></button>
-                    <details id="boxSyncRegistro">
-                        <summary class="menu-did-muto2">Ultime sincronizzazioni</summary>
-                        <div id="lblSyncRegistro" class="menu-did-muto2"></div>
-                    </details>
-                </div>
-            </div>
-
-            <!-- ASSISTENTE IA (facoltativo, spento di serie). Solo l'interruttore e il tasto dei provider
-                 stanno qui; la bolla e le procedure guidate sono costruite da js/073. Le chiavi API non
-                 stanno in state: restano in una voce a parte del localStorage, fuori da backup e condivisioni. -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-info"/></svg> Assistente IA</div>
-                <div class="setting-row">
-                    <div class="setting-text">
-                        <div class="setting-label">Assistente a bolla</div>
-                        <div class="setting-desc">Una bolla in basso a destra a cui chiedere di leggere o fare le cose dell'app. Serve internet e un provider IA scelto da te. Le domande e i dati che l'assistente legge vengono inviati al provider.</div>
-                    </div>
-                    <label class="switch setting-control">
-                        <input type="checkbox" id="chkAssistenteIa">
-                        <span class="switch-visual"></span>
-                    </label>
-                </div>
-                <button class="btn-action menu-x" id="btnAssistenteProvider"><svg class="ico"><use href="#i-settings"/></svg> Provider e chiavi API <span id="lblAssistenteProviderN" class="menu-x2"></span></button>
-            </div>
-
-            <!-- 5. ASPETTO E VISUALIZZAZIONE -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-eye"/></svg> Aspetto</div>
-
-                <div class="setting-row">
-                    <div class="setting-text">
-                        <div class="setting-label">Tema</div>
-                        <div class="setting-desc">Chiaro per la luce diretta del sole, scuro per interni e sera.</div>
-                    </div>
-                    <div class="setting-control">
-                        <button class="theme-toggle" id="btnThemeToggle" title="Alterna tema chiaro / scuro" aria-label="Alterna tema chiaro o scuro">
-                            <span class="theme-toggle-track">
-                                <span class="theme-toggle-thumb">
-                                    <svg class="ico theme-ico-moon"><use href="#i-moon"/></svg>
-                                    <svg class="ico theme-ico-sun"><use href="#i-sun"/></svg>
-                                </span>
-                            </span>
-                            <span class="theme-toggle-label" id="lblThemeToggle">Scuro</span>
-                        </button>
-                        <input type="checkbox" id="chkDarkMode" checked style="display:none;">
-                    </div>
-                </div>
-
-                <div class="setting-row menu-x3">
-                    <div class="setting-text">
-                        <div class="setting-label">Palette Colore</div>
-                        <div class="setting-desc">Il tema sopra decide chiaro/scuro; questa sceglie la tonalità. Vale per tutta l'app.</div>
-                    </div>
-                    <div id="themeHuePicker" class="c-riga-avvolge"></div>
-                </div>
-
-            </div>
-
-            <!-- (Fase 3) Via «Registro grafico integrato», doppione del tasto «Grafico» del Registro, e
-                 la sezione Accessibilità con la «Modalità Espansa»: il tasto Registra ora è visibile
-                 di default e si nasconde dal contatore (migrazione 2→3). -->
-
-            <!-- FUNZIONI SPERIMENTALI: raggruppa le funzioni ancora in fase di test/valutazione
-                 (modalità debug), tenute chiuse per default e
-                 fuori dai piedi nell'uso quotidiano. -->
-            <div class="drawer-section">
-                <button type="button" class="btn-action" id="btnToggleFunzioniSperimentali" style="width:100%; background: var(--bg-card-hover); border: 1px solid var(--border); font-weight: 700; font-size: 12.5px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <span class="c-riga2"><svg class="ico"><use href="#i-flask"/></svg> Funzioni Sperimentali</span>
-                    <svg class="ico menu-x4" id="chevronFunzioniSperimentali"><use href="#i-chevron-down"/></svg>
-                </button>
-
-                <div id="funzioniSperimentaliBody" class="menu-mt" style="display:none">
-
-                    <!-- MODALITÀ DEBUG -->
-                    <div>
-                        <div class="drawer-section-title"><svg class="ico"><use href="#i-bug"/></svg> Modalità Debug</div>
-
-                        <div class="setting-row menu-mt2">
+            <!-- GENERALE -->
+            <section class="imp-gruppo" data-imp-gruppo="generale" aria-labelledby="impTitGenerale">
+                <div class="imp-gruppo-testa"><button type="button" class="imp-tondo imp-indietro" aria-label="Torna ai gruppi"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="impTitGenerale">Generale</h2></div>
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Aspetto</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
                             <div class="setting-text">
-                                <div class="setting-label">Strumenti di Debug</div>
-                                <div class="setting-desc">Mostra pannelli diagnostici avanzati (diagnostica GPS, info di sistema). Tienila spenta durante il lavoro normale.</div>
+                                <div class="setting-label">Tema</div>
+                                <div class="setting-desc">«Sistema» segue il computer o il telefono. Chiaro va meglio al sole.</div>
                             </div>
-                            <label class="switch setting-control">
-                                <input type="checkbox" id="chkDebugMode">
-                                <span class="switch-visual"></span>
-                            </label>
+                            <div class="setting-control imp-segmenti" role="radiogroup" aria-label="Tema" id="impTema">
+                                <button type="button" role="radio" data-tema="sistema">Sistema</button>
+                                <button type="button" role="radio" data-tema="chiaro">Chiaro</button>
+                                <button type="button" role="radio" data-tema="scuro">Scuro</button>
+                            </div>
+                            <input type="checkbox" id="chkDarkMode" checked hidden>
                         </div>
+                        <div class="setting-row imp-riga-alta">
+                            <div class="setting-text">
+                                <div class="setting-label">Colore</div>
+                                <div class="setting-desc">Il colore di tasti, selezioni e voci attive. Vale per tutta l'app.</div>
+                            </div>
+                            <div id="themeHuePicker" class="imp-colori"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
+            <!-- IN CAMPO -->
+            <section class="imp-gruppo" data-imp-gruppo="campo" aria-labelledby="impTitCampo">
+                <div class="imp-gruppo-testa"><button type="button" class="imp-tondo imp-indietro" aria-label="Torna ai gruppi"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="impTitCampo">In campo</h2></div>
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">In campo</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Vibrazione a ogni colpo</div><div class="setting-desc">Utile con il rumore del cantiere.</div></div>
+                            <label class="switch setting-control"><input type="checkbox" id="chkHaptic" checked><span class="switch-visual"></span></label>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Bip a ogni colpo</div><div class="setting-desc">Un suono breve a ogni conteggio.</div></div>
+                            <label class="switch setting-control"><input type="checkbox" id="chkAudio" checked><span class="switch-visual"></span></label>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Schermo sempre acceso</div><div class="setting-desc">Lo schermo non si spegne durante la prova.</div></div>
+                            <label class="switch setting-control"><input type="checkbox" id="chkWakeLock" checked><span class="switch-visual"></span></label>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Tasto «Registra»</div><div class="setting-desc">Sotto il contatore. Senza, si registra tenendo premuto +1.</div></div>
+                            <label class="switch setting-control"><input type="checkbox" id="chkTastoRegistra" checked><span class="switch-visual"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DATI E COPIE. Lo spazio prima del backup: se lo spazio finisce, si esporta. I dati restano
+                 nell'area privata dell'app: un'app web non conosce un percorso su disco, quindi non se ne
+                 inventa uno. -->
+            <section class="imp-gruppo" data-imp-gruppo="dati" aria-labelledby="impTitDati">
+                <div class="imp-gruppo-testa"><button type="button" class="imp-tondo imp-indietro" aria-label="Torna ai gruppi"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="impTitDati">Dati e copie</h2></div>
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Spazio occupato</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row imp-riga-alta">
+                            <div class="setting-text">
+                                <div id="spazioRiepilogo" class="setting-label">Calcolo in corso…</div>
+                                <div class="imp-barra"><div id="spazioBarra" class="imp-barra-pieno"></div></div>
+                                <div id="spazioDettaglio" class="setting-desc"></div>
+                                <div id="spazioErrori" class="setting-desc"></div>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Ricalcola</div><div class="setting-desc">Rilegge lo spazio usato adesso.</div></div>
+                            <button type="button" class="imp-tasto setting-control" id="btnSpazioRicalcola"><svg class="ico"><use href="#i-reset"/></svg>Ricalcola</button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Foto orfane</div><div class="setting-desc">Foto che nessuna prova usa più.</div></div>
+                            <button type="button" class="imp-tasto setting-control" id="btnSpazioPulisciOrfane"><svg class="ico"><use href="#i-trash"/></svg>Elimina</button>
+                        </div>
+                    </div>
+                    <p class="imp-nota">I dati restano su questo dispositivo, nell'area privata dell'app. Disinstallando l'app vengono rimossi. Per portarli altrove usa <strong>Esporta</strong> qui sotto.</p>
+                </div>
+
+                <!-- COPIE AUTOMATICHE: ogni 5 minuti di lavoro e prima di ogni cancellazione. -->
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Copie automatiche</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Copie e ripristino</div><div id="lblCopieRiepilogo" class="setting-desc">Nessuna copia ancora.</div></div>
+                            <button type="button" class="imp-tasto setting-control" id="btnApriCronologia"><svg class="ico"><use href="#i-list"/></svg>Apri</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Copia di tutti i progetti</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Esporta</div><div class="setting-desc">Tutti i progetti in un solo file.</div><div id="lblUltimoBackup" class="setting-desc"></div></div>
+                            <button type="button" class="imp-tasto imp-tasto-pieno setting-control" id="btnExportGlobalJson"><svg class="ico"><use href="#i-download"/></svg>Esporta</button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Importa</div><div class="setting-desc">Rimette i progetti da un file di copia.</div></div>
+                            <button type="button" class="imp-tasto setting-control" id="btnImportGlobalJson"><svg class="ico"><use href="#i-upload"/></svg>Importa</button>
+                            <input type="file" id="fileImportJson" accept=".json,application/json,.zip,application/zip" hidden>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Libreria</h3>
+                    <div class="imp-righe">
+                        <button type="button" class="setting-row imp-riga-tasto" id="btnDrawerTemplate"><span class="setting-text"><span class="setting-label">Template di report e dell'indice</span></span><svg class="ico"><use href="#i-chevron-down"/></svg></button>
+                        <button type="button" class="setting-row imp-riga-tasto" id="btnDrawerArchivio"><span class="setting-text"><span class="setting-label">Archivio litologico</span></span><svg class="ico"><use href="#i-chevron-down"/></svg></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACCOUNT GOOGLE (js/077 login, 078 chiavi, 079 sincronizzazione). Senza rete o fuori dalla
+                 versione web il tasto è spento e l'app funziona come sempre. -->
+            <section class="imp-gruppo" data-imp-gruppo="account" aria-labelledby="impTitAccount">
+                <div class="imp-gruppo-testa"><button type="button" class="imp-tondo imp-indietro" aria-label="Torna ai gruppi"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="impTitAccount">Account</h2></div>
+                <div class="drawer-section" id="sezioneAccountGoogle">
+                    <h3 class="drawer-section-title">Account Google</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div id="lblGoogleStato" class="setting-label">Non collegato</div><div id="lblGoogleSpiega" class="setting-desc"></div></div>
+                            <button type="button" class="imp-tasto imp-tasto-pieno setting-control" id="btnGoogleAccedi"><svg class="ico"><use href="#i-user"/></svg>Accedi con Google</button>
+                            <button type="button" class="imp-tasto setting-control" id="btnGoogleEsci" style="display:none"><svg class="ico"><use href="#i-x"/></svg>Esci</button>
+                        </div>
+                        <div id="boxGoogleCollegato" style="display:none">
+                            <div class="setting-row">
+                                <div class="setting-text"><div class="setting-label">Sincronizzazione</div><div id="lblSyncStato" class="setting-desc"></div></div>
+                                <button type="button" class="imp-tasto setting-control" id="btnSyncOra"><svg class="ico"><use href="#i-reset"/></svg>Sincronizza ora</button>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-text"><div class="setting-label">Chiavi API su Drive</div><div id="lblChiaviDrive" class="setting-desc"></div></div>
+                                <button type="button" class="imp-tasto setting-control" id="btnChiaviDrive"><svg class="ico"><use href="#i-lock"/></svg>Gestisci</button>
+                            </div>
+                            <details id="boxSyncRegistro" class="setting-row imp-dettagli">
+                                <summary class="setting-label">Ultime sincronizzazioni</summary>
+                                <div id="lblSyncRegistro" class="setting-desc"></div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ASSISTENTE IA (spento di serie). La bolla la costruisce js/073. Le chiavi API restano fuori
+                 da state, backup e condivisioni. -->
+            <section class="imp-gruppo" data-imp-gruppo="assistente" aria-labelledby="impTitAssistente">
+                <div class="imp-gruppo-testa"><button type="button" class="imp-tondo imp-indietro" aria-label="Torna ai gruppi"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="impTitAssistente">Assistente IA</h2></div>
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Assistente IA</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Assistente a bolla</div><div class="setting-desc">Una bolla in basso a destra. Le chiedi di leggere o fare le cose dell'app. Serve internet e un provider scelto da te: le domande e i dati letti vanno al provider.</div></div>
+                            <label class="switch setting-control"><input type="checkbox" id="chkAssistenteIa"><span class="switch-visual"></span></label>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Provider e chiavi API</div><div id="lblAssistenteProviderN" class="setting-desc"></div></div>
+                            <button type="button" class="imp-tasto setting-control" id="btnAssistenteProvider"><svg class="ico"><use href="#i-settings"/></svg>Scegli</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AVANZATE: strumenti di verifica e il reset, lontani dall'uso di tutti i giorni. -->
+            <section class="imp-gruppo" data-imp-gruppo="avanzate" aria-labelledby="impTitAvanzate">
+                <div class="imp-gruppo-testa"><button type="button" class="imp-tondo imp-indietro" aria-label="Torna ai gruppi"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="impTitAvanzate">Avanzate</h2></div>
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Modalità Debug</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Strumenti di Debug</div><div class="setting-desc">Pannelli di diagnostica (GPS, info di sistema). Tienila spenta nel lavoro normale.</div></div>
+                            <label class="switch setting-control"><input type="checkbox" id="chkDebugMode"><span class="switch-visual"></span></label>
+                        </div>
                         <div id="debugToolsBox" style="display:none;">
-                            <button class="btn-action menu-did-sfondo-bordo4" id="btnShowSystemInfo">
-                                <svg class="ico"><use href="#i-activity"/></svg> Info Sistema
-                            </button>
-                            <div id="systemInfoBox" class="menu-did-sfondo-bordo5" style="display:none"></div>
-                            <div class="menu-did-muto-mt2">
-                                La diagnostica GPS si trova nel menu Posizione GPS del progetto (icona <svg class="ico menu-q11"><use href="#i-pin"/></svg>), disponibile finché questa modalità è attiva.
+                            <div class="setting-row">
+                                <div class="setting-text"><div class="setting-label">Info di sistema</div><div class="setting-desc">La diagnostica GPS è nel menu Posizione GPS del progetto.</div></div>
+                                <button type="button" class="imp-tasto setting-control" id="btnShowSystemInfo"><svg class="ico"><use href="#i-activity"/></svg>Mostra</button>
                             </div>
+                            <div id="systemInfoBox" class="imp-testo-mono" style="display:none"></div>
                         </div>
                     </div>
-
-                    <!-- DIAGNOSTICA NOTE: la prova a vuoto della migrazione delle note al nuovo motore
-                         (Piano_Note_Motore.md, passo 1). Stava in "Spazio occupato", in mezzo ai comandi
-                         di uso quotidiano; qui, con gli strumenti di verifica, è fuori dai piedi. Non
-                         converte niente: legge le note salvate, prova la conversione IN MEMORIA e
-                         riferisce se qualcosa andrebbe perso. Si potrà togliere del tutto quando l'app
-                         smetterà di conservare la copia vecchia delle note (htmlPrimaDelMotore). -->
-                    <div>
-                        <div class="drawer-section-title"><svg class="ico"><use href="#i-note"/></svg> Diagnostica Note</div>
-                        <div class="setting-desc menu-mt2">Prova, solo in memoria, la conversione delle note al nuovo editor e dice se qualcosa andrebbe perso. Non modifica nulla.</div>
-                        <button class="btn-action menu-did-sfondo-bordo6" id="btnDiagnosticaNote">
-                            <svg class="ico"><use href="#i-note"/></svg> Controlla note (prova a vuoto)
-                        </button>
+                </div>
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Diagnostica Note</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Controlla note</div><div class="setting-desc">Prova, solo in memoria, il passaggio delle note al nuovo editor. Dice se qualcosa andrebbe perso. Non modifica nulla.</div></div>
+                            <button type="button" class="imp-tasto setting-control" id="btnDiagnosticaNote"><svg class="ico"><use href="#i-note"/></svg>Controlla</button>
+                        </div>
                     </div>
-
                 </div>
-            </div>
-
-            <!-- 8. RESET: prima chiudeva la sezione Backup, attaccato a Esporta/Importa. Ora ha una
-                 sezione sua, l'ultima del menu: è l'unica azione che cancella tutto e non si
-                 annulla, non deve stare accanto a comandi che si toccano spesso. Resta protetta
-                 dalla parola da digitare (vedi il listener di btnClearHistory). -->
-            <div class="drawer-section">
-                <div class="drawer-section-title"><svg class="ico"><use href="#i-alert"/></svg> Reset</div>
-                <div class="menu-did-muto3">
-                    Cancella da questo dispositivo tutti i progetti con le loro foto, i template, l'archivio litologico, le impostazioni e le copie automatiche. Prima esporta un backup.
+                <!-- RESET: l'unica azione che cancella tutto e non si annulla. Resta protetta dalla parola da
+                     digitare (listener di btnClearHistory). -->
+                <div class="drawer-section">
+                    <h3 class="drawer-section-title">Reset</h3>
+                    <div class="imp-righe">
+                        <div class="setting-row">
+                            <div class="setting-text"><div class="setting-label">Cancella tutto da questo dispositivo</div><div class="setting-desc">Progetti, foto, template, archivio litologico, impostazioni e copie automatiche. Prima esporta una copia.</div></div>
+                            <button type="button" class="imp-tasto imp-tasto-pericolo setting-control" id="btnClearHistory"><svg class="ico"><use href="#i-alert"/></svg>Reset</button>
+                        </div>
+                    </div>
                 </div>
-                <button class="btn-action menu-pericolo" id="btnClearHistory">
-                    <svg class="ico"><use href="#i-alert"/></svg> Reset Dati Locale
-                </button>
-            </div>
-
-            <!-- INFORMAZIONI: la versione in chiaro, in fondo e senza una sezione sua, perché si legge
-                 e non si tocca. Il numero lo scrive lo script (APP_VERSIONE): qui c'è solo il posto
-                 dove compare, così non esistono due copie da tenere allineate. -->
-            <div class="menu-did-muto-pad">
-                DPSH Field Collector · versione <span id="lblVersioneApp" class="menu-x5">—</span>
-                <div class="c-did">Indicala quando segnali un problema.</div>
-            </div>
+            </section>
 
         </div>
     </div>

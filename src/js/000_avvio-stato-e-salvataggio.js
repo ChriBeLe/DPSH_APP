@@ -197,7 +197,7 @@
                     // Tasto Registra sotto il contatore (decisione G): visibile di default; l'utente lo
                     // può nascondere e la scelta resta. Ha preso il posto di expandedMode (migrazione 2→3).
                     tastoRegistraVisibile: true,
-                    themeHue: 'antracite' // 'antracite' | 'arenaria' | 'ardesia' | 'rame' | 'giada' | 'ametista' | 'granito' | 'ambra'
+                    themeHue: 'morbido' // 'morbido' | 'antracite' | 'arenaria' | 'ardesia' | 'rame' | 'giada' | 'ametista' | 'granito' | 'ambra'
                 },
                 currentCount: 0,
                 currentDepthStart: 0.0,
