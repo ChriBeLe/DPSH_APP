@@ -1887,7 +1887,7 @@
                 else {
                     if (r.livello === 'solido' && on && !vista3d.livelli.solido) accendiSolido3d();
                     vista3d.livelli[r.livello] = on;
-                    if (r.livello === 'terrenoStretto') { datiVista3dCorrenti = datiVista3d(state.projects[state.currentProjectId]); setTimeout(() => inquadraCorpo3d()); }
+                    if (r.livello === 'terrenoStretto') { datiVista3dCorrenti = datiVista3d(state.projects[state.currentProjectId]); }
                 }
             }
             function etichetteLivello3d(r) {
@@ -2277,7 +2277,7 @@
                 const azTraccia = {
                     zoom: f => { vista3d.zoom = ZOOM_MIN * Math.pow(ZOOM_MAX / ZOOM_MIN, f); },
                     incl: f => { vista3d.el = (INCL_3D[0] + f * (INCL_3D[1] - INCL_3D[0])) * Math.PI / 180; },
-                    esag: f => { const prima = vista3d.ex; vista3d.ex = Math.round(1 + f * 29); if (prima > 1 && vista3d.ex === 1) inquadraCorpo3d(); }
+                    esag: f => { vista3d.ex = Math.round(1 + f * 29); }
                 };
                 div.querySelectorAll('[data-trac]').forEach(tr => tr.addEventListener('pointerdown', e => {
                     if (e.button !== 0) return;
@@ -2402,7 +2402,7 @@
                     if (t.has('giu')) vista3d.el = Math.max(INCL_3D[0], el - 1 * v) * Math.PI / 180;
                     // l'esagerazione va a scatti interi: uno ogni sei fotogrammi
                     if (f % 6 === 0 && t.has('esagpiu')) vista3d.ex = Math.min(30, vista3d.ex + 1);
-                    if (f % 6 === 0 && t.has('esagmeno')) { const prima = vista3d.ex; vista3d.ex = Math.max(1, vista3d.ex - 1); if (prima > 1 && vista3d.ex === 1) inquadraCorpo3d(); }
+                    if (f % 6 === 0 && t.has('esagmeno')) vista3d.ex = Math.max(1, vista3d.ex - 1);
                     renderVista3d(true);
                     requestAnimationFrame(passo);
                 };

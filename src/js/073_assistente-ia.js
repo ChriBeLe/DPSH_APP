@@ -181,6 +181,12 @@
                     const accodati = a.rifai ? accodaMiniatureProgetti(a.progetto_id ? [a.progetto_id] : Object.keys(state.projects || {}), true) : 0;
                     return Object.assign({ accodati }, statoAnteprimeHome());
                 } },
+                { n: 'scheda_progetto', d: 'Dà la scheda di un progetto (luogo, coordinate, committente, stato, elenco prove con data, profondità e falda, GPS, foto, date, DTM, tavole, inizio delle note). Con mostra true la apre anche sullo schermo, come toccando il progetto sulla mappa della Home.', p: { progetto_id: { type: 'string' }, mostra: { type: 'boolean' } }, req: ['progetto_id'], run: a => {
+                    const d = datiSchedaProgetto(a.progetto_id);
+                    if (!d) throw new Error('Progetto non trovato. Usa anteprime_progetti per gli id.');
+                    if (a.mostra) apriSchedaProgetto(a.progetto_id);
+                    return d;
+                } },
                 { n: 'crea_progetto', d: 'Crea un nuovo progetto con la sua prima prova e lo apre.', p: { comune: { type: 'string' }, nome: { type: 'string' }, committente: { type: 'string' } }, req: ['comune'], w: true,
                   ds: a => `Creare il progetto «${a.nome || a.comune + ' - Cantiere'}» (comune: ${a.comune}${a.committente ? ', committente: ' + a.committente : ''})`, run: a => {
                     const g = id => document.getElementById(id);
@@ -405,8 +411,8 @@
                     if (a.righello != null) L.righello = !!a.righello;
                     if (a.scala_vera != null) L.scalaVera = !!a.scala_vera;
                     if (a.mini_vista != null) L.miniVista = !!a.mini_vista;
-                    if (a.terreno_stretto != null && !!a.terreno_stretto !== !!L.terrenoStretto) { L.terrenoStretto = !!a.terreno_stretto; datiVista3dCorrenti = datiVista3d(pr); if (datiVista3dCorrenti) inquadraCorpo3d(); }
-                    if (a.esagerazione != null) { if (!Number.isFinite(a.esagerazione)) throw new Error('Esagerazione non valida.'); const prima = vista3d.ex; vista3d.ex = Math.max(1, Math.min(30, Math.round(a.esagerazione))); if (prima > 1 && vista3d.ex === 1 && datiVista3dCorrenti) inquadraCorpo3d(); }
+                    if (a.terreno_stretto != null && !!a.terreno_stretto !== !!L.terrenoStretto) { L.terrenoStretto = !!a.terreno_stretto; datiVista3dCorrenti = datiVista3d(pr); }
+                    if (a.esagerazione != null) { if (!Number.isFinite(a.esagerazione)) throw new Error('Esagerazione non valida.'); vista3d.ex = Math.max(1, Math.min(30, Math.round(a.esagerazione))); }
                     if (a.inquadra && datiVista3dCorrenti) inquadraCorpo3d();
                     if (document.getElementById('modalVista3d').classList.contains('open')) { renderLivelli3d(); renderVista3d(); }
                     return { righello: !!L.righello, scalaVera: !!L.scalaVera, miniVista: !!L.miniVista, terrenoStretto: !!L.terrenoStretto, esagerazione: vista3d.ex, zoom: Math.round(vista3d.zoom * 100) / 100, vistaAperta: document.getElementById('modalVista3d').classList.contains('open') };
@@ -679,9 +685,9 @@
                 { re: /google|drive|sincroniz|chiav|account|cloud|accedi|login|esci/i, t: ['accedi_google', 'esci_google', 'stato_sincronizzazione', 'sincronizza_ora', 'salva_chiavi_su_drive', 'recupera_chiavi_da_drive'] },
                 { re: /bussola|orienta|nord/i, t: ['bussola_telefono'] },
                 { re: /\bqr\b|codic[ei] qr|inquadr|passa.*(telefono|pc)|trasferi/i, t: ['qr_progetto'] },
-                { re: /anteprim|miniatur|griglia|elenco|vista|home/i, t: ['vista_home', 'anteprime_progetti'] },
+                { re: /anteprim|miniatur|griglia|elenco|vista|home|scheda|mappa dei progetti/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto'] },
                 { re: /gis|qgis|geopackage|gpkg|kml|kmz|google earth|esport/i, t: ['elenco_livelli_gis', 'esporta_gis'] },
-                { re: /progett|nota|note|comune|committente|cre[ao]|nuov/i, t: ['vista_home', 'anteprime_progetti', 'crea_progetto', 'crea_prova', 'modifica_progetto', 'leggi_note_progetto', 'aggiungi_nota_progetto'] }
+                { re: /progett|nota|note|comune|committente|cre[ao]|nuov/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto', 'crea_progetto', 'crea_prova', 'modifica_progetto', 'leggi_note_progetto', 'aggiungi_nota_progetto'] }
             ];
             function aiStrumentiPer(crono) {
                 const utenti = crono.filter(m => m.r === 'u').slice(-3).map(m => m.t || '').join(' ');

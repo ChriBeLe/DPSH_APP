@@ -1,0 +1,15 @@
+    <!-- SCHEDA DEL PROGETTO (30/11/2026): si apre toccando un progetto nella vista «Mappa» della Home.
+         Le informazioni utili in sezioni separate da una linea, senza riquadri dentro la finestra.
+         La riempie il pezzo 071za (apriSchedaProgetto). -->
+    <div class="modal-overlay" id="modalSchedaProgettoOverlay"></div>
+    <div class="modal scheda-progetto" id="modalSchedaProgetto" role="dialog" aria-modal="true" aria-labelledby="titoloSchedaProgetto">
+        <div class="modal-title c-riga-tra3">
+            <span id="titoloSchedaProgetto" class="c-ellissi">Progetto</span>
+            <button type="button" class="chiudi-x" id="btnChiudiSchedaProgetto" title="Chiudi" aria-label="Chiudi"><svg class="ico"><use href="#i-x"/></svg></button>
+        </div>
+        <div id="corpoSchedaProgetto"></div>
+        <div class="scheda-progetto-tasti">
+            <button type="button" class="bt" id="btnSchedaProgettoAzioni"><svg class="ico"><use href="#i-more"/></svg>Azioni</button>
+            <button type="button" class="bt bt-principale" id="btnSchedaProgettoApri"><svg class="ico"><use href="#i-folder"/></svg>Apri progetto</button>
+        </div>
+    </div>

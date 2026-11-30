@@ -284,8 +284,9 @@
 
             // ---- La vista «Mappa» ----
 
-            /** La vista «Mappa»: un segnaposto per progetto con GPS (al centro delle sue prove); toccandolo
-             * il fumetto ha la miniatura, il nome e «Apri». Sotto, i progetti senza GPS, toccabili. */
+            /** La vista «Mappa»: un segnaposto per progetto con GPS (al centro delle sue prove), con il
+             * nome sempre visibile; toccandolo si apre la scheda del progetto. Sotto, i progetti senza
+             * GPS: toccandoli si apre la stessa scheda. */
             async function renderMappaProgettiHome(visibili) {
                 const A = anteprimeHome();
                 const box = document.getElementById('homeMappaProgetti');
@@ -299,7 +300,7 @@
                         return `<button type="button" class="pillola" data-apri-progetto="${testoHtml(id)}">${testoHtml(p.name || ('Progetto ' + (p.comune || '')))}</button>`;
                     }).join('') : '';
                     nota.style.display = senza.length ? '' : 'none';
-                    nota.querySelectorAll('[data-apri-progetto]').forEach(b => b.addEventListener('click', () => openProject(b.getAttribute('data-apri-progetto'), 'project')));
+                    nota.querySelectorAll('[data-apri-progetto]').forEach(b => b.addEventListener('click', () => apriSchedaProgetto(b.getAttribute('data-apri-progetto'))));
                 }
                 try { await ensureLeafletLoaded(); } catch (e) {
                     box.innerHTML = `<div class="home-vuota">${testoHtml(e.message || 'La mappa non si è aperta.')}</div>`;
@@ -320,15 +321,12 @@
                     const st = STATI_PROGETTO.find(s => s.id === p.stato);
                     const nome = p.name || ('Progetto ' + (p.comune || ''));
                     const icona = L.divIcon({ className: 'home-mappa-pin', html: `<span style="--pin: ${st ? st.colore : 'var(--accent)'}"></span>`, iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] });
-                    const mk = L.marker([c.lat, c.lng], { icon: icona, title: nome, keyboard: true }).addTo(A.livello);
-                    mk.bindPopup(() => {
-                        const div = document.createElement('div');
-                        div.className = 'home-mappa-fumetto';
-                        const n = proveFisiche(Object.values(p.surveys || {})).length;
-                        div.innerHTML = `${htmlAnteprimaProgetto(id)}<strong>${testoHtml(nome)}</strong><span>${testoHtml(p.comune || '')}${p.comune ? ' · ' : ''}${n} ${n === 1 ? 'prova' : 'prove'}</span><button type="button" class="bt bt-principale">Apri</button>`;
-                        div.querySelector('button').addEventListener('click', () => openProject(id, 'project'));
-                        return div;
-                    }, { minWidth: 200, maxWidth: 240 });
+                    // Il titolo sempre visibile accanto al segnaposto; il tocco apre la scheda del progetto.
+                    const mk = L.marker([c.lat, c.lng], { icon: icona, title: nome, alt: nome, keyboard: true }).addTo(A.livello);
+                    mk.bindTooltip(testoHtml(nome), { permanent: true, direction: 'right', offset: [10, -13], className: 'home-mappa-titolo', interactive: true });
+                    mk.on('click', () => apriSchedaProgetto(id));
+                    const tt = mk.getTooltip();
+                    if (tt && tt.on) tt.on('click', () => apriSchedaProgetto(id));
                 });
                 setTimeout(() => {
                     if (!A.mappa) return;
@@ -341,6 +339,116 @@
                 }, 30);
                 accodaMiniatureProgetti(conGps.map(x => x.id));
             }
+
+            // ---- La scheda del progetto (30/11/2026) ----
+            // Richiesta di Romeo: sulla mappa i titoli dei progetti e, al tocco, una scheda ben
+            // strutturata con le informazioni utili. Sezioni separate da una linea, nessun riquadro
+            // dentro la finestra. I dati li prepara datiSchedaProgetto: li usa anche l'assistente IA.
+
+            /** Le informazioni della scheda, senza HTML. Null se il progetto non c'è. */
+            function datiSchedaProgetto(projId) {
+                const p = (state.projects || {})[projId];
+                if (!p) return null;
+                const tutte = Object.values(p.surveys || {});
+                const ordinate = proveInOrdine(p);
+                const fisiche = new Set(proveFisiche(tutte));
+                const conGps = s => s.header && s.header.lat !== null && s.header.lat !== undefined && s.header.lat !== '' && s.header.lng !== null && s.header.lng !== undefined && s.header.lng !== '';
+                const fondo = s => (s.logs || []).reduce((m, l) => { const e = Number(l.end); return isFinite(e) && e > m ? e : m; }, 0);
+                const prove = ordinate.filter(s => fisiche.has(s)).map(s => {
+                    const h = s.header || {};
+                    const falda = h.faldaDa !== undefined && h.faldaDa !== null && h.faldaDa !== '' && isFinite(Number(h.faldaDa)) ? Number(h.faldaDa) : null;
+                    return { id: s.id, numero: String(h.provaNr || ''), data: h.date || '', profondita: fondo(s), falda, gps: conGps(s), foto: (s.photos || []).length };
+                });
+                const interpretazioni = tutte.length - prove.length;
+                const date = prove.map(x => x.data).filter(d => /^\d{4}-\d{2}-\d{2}/.test(d)).sort();
+                const st = STATI_PROGETTO.find(x => x.id === p.stato);
+                const ultima = ultimaProvaUsata(p);
+                let note = '';
+                const html = p.notes && typeof p.notes.html === 'string' ? p.notes.html : '';
+                if (html) {
+                    const el = document.createElement('div');
+                    el.innerHTML = html.replace(/<(img|svg|video|iframe|script|style)[\s\S]*?(<\/\1>|\/?>)/gi, ' ').replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, ' ');
+                    note = el.textContent.replace(/\s+/g, ' ').trim();
+                }
+                return {
+                    id: projId,
+                    nome: p.name || ('Progetto ' + (p.comune || '')),
+                    stato: st ? st.etichetta : null,
+                    comune: p.comune || '', provincia: p.provincia || '', localita: p.localita || '',
+                    committente: p.committente || '',
+                    centro: centroProgettoHome(p),
+                    prove,
+                    interpretazioni,
+                    proveConGps: prove.filter(x => x.gps).length,
+                    foto: tutte.reduce((n, s) => n + (s.photos || []).length, 0),
+                    profonditaMassima: prove.reduce((m, x) => Math.max(m, x.profondita), 0),
+                    primaData: date[0] || p.date || '',
+                    ultimaData: date[date.length - 1] || '',
+                    modificatoIl: p.modificatoIl || p.updatedAt || null,
+                    ultimaProvaAperta: ultima && p.surveys[ultima] && p.surveys[ultima].header ? String(p.surveys[ultima].header.provaNr || '') : '',
+                    note: note.length > 240 ? note.slice(0, 239).trimEnd() + '…' : note,
+                    haDtm: !!p.dtm,
+                    tavole: Array.isArray(p.tavole) ? p.tavole.length : 0
+                };
+            }
+
+            /** Il corpo della scheda: miniatura, poi sezioni con titolo e righe «etichetta: valore». */
+            function htmlSchedaProgetto(d) {
+                const t = testoHtml;
+                const metri = v => (Math.round(v * 100) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
+                const riga = (etichetta, valore) => valore ? `<dt>${etichetta}</dt><dd>${valore}</dd>` : '';
+                const sezione = (titolo, corpo) => corpo ? `<section class="scheda-progetto-sezione"><h3 class="scheda-progetto-titolo">${titolo}</h3>${corpo}</section>` : '';
+                const luogo = [d.comune + (d.provincia ? ' (' + d.provincia + ')' : ''), d.localita].filter(Boolean).map(t).join(' · ');
+                const centro = d.centro ? `${d.centro.lat.toFixed(5)}, ${d.centro.lng.toFixed(5)}` : 'Nessuna prova con GPS';
+                const periodo = d.primaData && d.ultimaData && d.primaData !== d.ultimaData ? `dal ${dataBreve(d.primaData)} al ${dataBreve(d.ultimaData)}` : dataBreve(d.primaData || d.ultimaData);
+                const nP = d.prove.length;
+                const riepilogo = `${nP} ${nP === 1 ? 'prova' : 'prove'}${d.interpretazioni ? ` (+${d.interpretazioni} ${d.interpretazioni === 1 ? 'interpretazione' : 'interpretazioni'})` : ''} · ${d.proveConGps}/${nP} GPS · ${d.foto} foto`;
+                const elenco = nP ? `<ul class="scheda-progetto-prove">${d.prove.map(x => `<li><strong>Prova ${t(x.numero || '?')}</strong><span>${[x.data ? dataBreve(x.data) : '', x.profondita ? metri(x.profondita) : 'senza colpi', x.falda !== null ? 'falda ' + metri(x.falda) : '', x.gps ? '' : 'senza GPS'].filter(Boolean).map(t).join(' · ')}</span></li>`).join('')}</ul>` : '';
+                const m = miniaturaProgetto(d.id);
+                const st = STATI_PROGETTO.find(x => x.etichetta === d.stato);
+                const lavori = [d.haDtm ? 'DTM caricato' : '', d.tavole ? `${d.tavole} ${d.tavole === 1 ? 'tavola' : 'tavole'}` : ''].filter(Boolean).join(' · ');
+                return `
+                    ${m ? `<img class="scheda-progetto-miniatura" src="${m.src}" alt="" decoding="async">` : ''}
+                    ${st ? `<span class="card-progetto-stato scheda-progetto-stato" style="color: ${st.colore}; background: ${st.sfondo};">${t(st.etichetta)}</span>` : ''}
+                    ${sezione('Dove', `<dl>${riga('Luogo', luogo || '—')}${riga('Coordinate', t(centro))}${riga('Committente', t(d.committente))}</dl>`)}
+                    ${sezione('Prove', `<p class="scheda-progetto-riepilogo">${t(riepilogo)}${d.profonditaMassima ? ' · fino a ' + t(metri(d.profonditaMassima)) : ''}</p>${elenco}`)}
+                    ${sezione('Date', `<dl>${riga('Periodo', t(periodo || '—'))}${riga('Modificato', t(dataBreve(d.modificatoIl) || 'mai'))}${riga('Ultima aperta', d.ultimaProvaAperta ? 'Prova ' + t(d.ultimaProvaAperta) : '')}</dl>`)}
+                    ${lavori ? sezione('Elaborati', `<p>${t(lavori)}</p>`) : ''}
+                    ${d.note ? sezione('Note', `<p class="scheda-progetto-note">${t(d.note)}</p>`) : ''}
+                `;
+            }
+
+            /** Apre la scheda del progetto. Torna false se il progetto non c'è. */
+            function apriSchedaProgetto(projId) {
+                const d = datiSchedaProgetto(projId);
+                if (!d) return false;
+                const finestra = document.getElementById('modalSchedaProgetto');
+                if (!finestra) return false;
+                if (typeof closeAnyOpenModal === 'function') closeAnyOpenModal();
+                document.getElementById('titoloSchedaProgetto').textContent = d.nome;
+                document.getElementById('corpoSchedaProgetto').innerHTML = htmlSchedaProgetto(d);
+                finestra.dataset.progetto = projId;
+                document.getElementById('modalSchedaProgettoOverlay').classList.add('open');
+                finestra.classList.add('open');
+                const apri = document.getElementById('btnSchedaProgettoApri');
+                if (apri) setTimeout(() => apri.focus(), 30);
+                return true;
+            }
+            function chiudiSchedaProgetto() {
+                const finestra = document.getElementById('modalSchedaProgetto');
+                if (!finestra) return;
+                finestra.classList.remove('open');
+                document.getElementById('modalSchedaProgettoOverlay').classList.remove('open');
+            }
+            (function () {
+                const finestra = document.getElementById('modalSchedaProgetto');
+                if (!finestra) return;
+                const id = () => finestra.dataset.progetto;
+                document.getElementById('btnChiudiSchedaProgetto').addEventListener('click', chiudiSchedaProgetto);
+                document.getElementById('modalSchedaProgettoOverlay').addEventListener('click', chiudiSchedaProgetto);
+                document.getElementById('btnSchedaProgettoApri').addEventListener('click', () => { const p = id(); chiudiSchedaProgetto(); openProject(p, 'project'); });
+                document.getElementById('btnSchedaProgettoAzioni').addEventListener('click', () => { const p = id(); chiudiSchedaProgetto(); openProjectActionsModal(p); });
+            })();
 
             /** Chiamata da renderHomeProjects dopo aver scelto i progetti visibili: prepara la vista. */
             function preparaVistaHome(visibili) {

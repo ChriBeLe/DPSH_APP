@@ -301,6 +301,13 @@ const $ = (app, id) => app.d.getElementById(id);
   t('riaprendo il 3D senza cambiare nulla il modello è lo stesso (non si ricalcola)', app.E(`(() => { apriVista3d(); const a = datiVista3dCorrenti; apriVista3d(); return a === datiVista3dCorrenti; })()`));
   t('se cambia una prova il modello si rifà', app.E(`(() => { apriVista3d(); const a = datiVista3dCorrenti, s = Object.values(state.projects[state.currentProjectId].surveys).find(x => (x.logs || []).length); s.logs.push({ ...s.logs[s.logs.length - 1] }); apriVista3d(); const b = datiVista3dCorrenti; s.logs.pop(); return a !== b; })()`));
 
+  // ---- Camera libera: nessun movimento automatico ----
+  app.E('vista3d.centro = [5, -3, 0.5]; vista3d.zoom = 2.5; vista3d.ex = 4');
+  app.E(`AI_STRUMENTI.find(x => x.n === 'scala_vista3d').run({ esagerazione: 1, terreno_stretto: true })`);
+  await attesa(700);
+  t('togliere l\'esagerazione o stringere il terreno non sposta la camera (centro e zoom restano)', app.E('JSON.stringify(vista3d.centro)') === '[5,-3,0.5]' && app.E('vista3d.zoom') === 2.5);
+  app.E(`AI_STRUMENTI.find(x => x.n === 'scala_vista3d').run({ terreno_stretto: false })`);
+
   t('l\'app non ha dato errori', app.errori.length === 0);
   if (app.errori.length) console.log('       ', app.errori.slice(0, 3));
   app.chiudi();
