@@ -1,0 +1,56 @@
+name: DPSH Tauri (PC)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app-tauri/**', 'src/**', 'build.py', '.github/workflows/tauri-pc.yml']
+
+jobs:
+  golden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python3 build.py
+      - name: Il motore JS dà ancora gli stessi numeri
+        run: |
+          node app-tauri/golden/genera.js --verifica
+          node app-tauri/golden/genera_migrazioni.js --verifica
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: app-tauri }
+      - name: Il Rust dà gli stessi numeri del JS
+        run: |
+          cargo test -p dpsh-core
+          cargo build -p dpsh-wasm --target wasm32-unknown-unknown --release
+          node golden/prova_ponte.js
+        working-directory: app-tauri
+
+  build:
+    needs: golden
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: app-tauri }
+      - name: Librerie Linux
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libsoup-3.0-dev libgtk-3-dev librsvg2-dev patchelf
+      - run: python build.py
+      - run: python app-tauri/prepara.py
+      - run: cargo install tauri-cli --version "^2" --locked
+      - run: cargo tauri build
+        working-directory: app-tauri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dpsh-${{ matrix.os }}
+          path: app-tauri/target/release/bundle/**
