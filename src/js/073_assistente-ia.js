@@ -181,6 +181,12 @@
                     const accodati = a.rifai ? accodaMiniatureProgetti(a.progetto_id ? [a.progetto_id] : Object.keys(state.projects || {}), true) : 0;
                     return Object.assign({ accodati }, statoAnteprimeHome());
                 } },
+                { n: 'scheda_progetto', d: 'Dà la scheda di un progetto (luogo, coordinate, committente, stato, elenco prove con data, profondità e falda, GPS, foto, date, DTM, tavole, inizio delle note). Con mostra true la apre anche sullo schermo, come toccando il progetto sulla mappa della Home.', p: { progetto_id: { type: 'string' }, mostra: { type: 'boolean' } }, req: ['progetto_id'], run: a => {
+                    const d = datiSchedaProgetto(a.progetto_id);
+                    if (!d) throw new Error('Progetto non trovato. Usa anteprime_progetti per gli id.');
+                    if (a.mostra) apriSchedaProgetto(a.progetto_id);
+                    return d;
+                } },
                 { n: 'crea_progetto', d: 'Crea un nuovo progetto con la sua prima prova e lo apre.', p: { comune: { type: 'string' }, nome: { type: 'string' }, committente: { type: 'string' } }, req: ['comune'], w: true,
                   ds: a => `Creare il progetto «${a.nome || a.comune + ' - Cantiere'}» (comune: ${a.comune}${a.committente ? ', committente: ' + a.committente : ''})`, run: a => {
                     const g = id => document.getElementById(id);
@@ -675,9 +681,9 @@
                 { re: /google|drive|sincroniz|chiav|account|cloud|accedi|login|esci/i, t: ['accedi_google', 'esci_google', 'stato_sincronizzazione', 'sincronizza_ora', 'salva_chiavi_su_drive', 'recupera_chiavi_da_drive'] },
                 { re: /bussola|orienta|nord/i, t: ['bussola_telefono'] },
                 { re: /\bqr\b|codic[ei] qr|inquadr|passa.*(telefono|pc)|trasferi/i, t: ['qr_progetto'] },
-                { re: /anteprim|miniatur|griglia|elenco|vista|home/i, t: ['vista_home', 'anteprime_progetti'] },
+                { re: /anteprim|miniatur|griglia|elenco|vista|home|scheda|mappa dei progetti/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto'] },
                 { re: /gis|qgis|geopackage|gpkg|kml|kmz|google earth|esport/i, t: ['elenco_livelli_gis', 'esporta_gis'] },
-                { re: /progett|nota|note|comune|committente|cre[ao]|nuov/i, t: ['vista_home', 'anteprime_progetti', 'crea_progetto', 'crea_prova', 'modifica_progetto', 'leggi_note_progetto', 'aggiungi_nota_progetto'] }
+                { re: /progett|nota|note|comune|committente|cre[ao]|nuov/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto', 'crea_progetto', 'crea_prova', 'modifica_progetto', 'leggi_note_progetto', 'aggiungi_nota_progetto'] }
             ];
             function aiStrumentiPer(crono) {
                 const utenti = crono.filter(m => m.r === 'u').slice(-3).map(m => m.t || '').join(' ');
