@@ -1,0 +1,20 @@
+[package]
+name = "dpsh"
+version = "0.1.0"
+description = "DPSH Field Collector (Tauri)"
+edition = "2021"
+
+[lib]
+name = "dpsh_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
