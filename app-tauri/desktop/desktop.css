@@ -26,6 +26,12 @@
     .home-comandi { gap: 6px; }
     .home-comandi .bt { padding: 0 var(--sp-3); }
 
+    /* Mai un box dentro un altro box (regola di Romeo, 30/11/2026): nel Registro la legenda e la tabella
+       stanno nella card senza bordo e senza fondo proprio; le separa una riga. */
+    #cardIntegratedRegister .registro-legenda,
+    #cardIntegratedRegister .logs-table-wrapper { background: transparent; border: none; border-radius: 0; box-shadow: none; }
+    #cardIntegratedRegister .logs-table-wrapper { border-top: 1px solid var(--border); }
+
     /* Barra laterale chiudibile */
     .pc-lato { transition: transform var(--mov-medio) var(--ease-inloco); }
     body { transition: padding-left var(--mov-medio) var(--ease-inloco); }
