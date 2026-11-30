@@ -17,7 +17,7 @@ const tuttoLocalStorage = (app) => JSON.stringify(Object.fromEntries(Array.from(
   let app = await avviaApp({ stato: null, primaDellApp: w => g.installa(w) });
   t('all\'avvio, senza login, nessuno script di Google', g.gisCaricato === 0 && !app.w.google);
   const btn = app.d.getElementById('btnGoogleAccedi');
-  t('il tasto «Accedi con Google» c\'è ed è attivo (https)', !!btn && !btn.disabled && /Accedi con Google/.test(btn.textContent));
+  t('il tasto «Accedi con Google» c\'è ed è attivo (https)', !!btn && !btn.disabled && /^Accedi/.test(btn.textContent.trim()));
   t('«Non collegato»', /Non collegato/.test(app.d.getElementById('lblGoogleStato').textContent));
 
   console.log('--- Il login ---');

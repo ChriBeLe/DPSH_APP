@@ -1531,7 +1531,6 @@
             .campo-cerca .ico { top: 9px; }
             .home-comandi { grid-column: 3; grid-row: 1; display: flex; }
             .home-comandi .bt { min-height: var(--h-bottone); font-size: var(--fs-testo); padding: 0 var(--sp-4); white-space: nowrap; }
-            #btnHomeNewProject { order: 1; }
             #homePromemoriaBackup, #homeProjectsContainer, #homeMappaProgetti, #homeMappaNota { grid-column: 1 / -1; }
             /* I progetti: un elenco a righe, colonne allineate (nome e stato | luogo | numeri | data). */
             .home-progetti:not([data-vista="griglia"]):has(.card-progetto) { gap: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }

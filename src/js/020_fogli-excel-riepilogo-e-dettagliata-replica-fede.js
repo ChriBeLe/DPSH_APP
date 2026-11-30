@@ -586,7 +586,7 @@ ${contenuto}
                 } else {
                     document.documentElement.setAttribute('data-theme', 'light');
                 }
-                document.documentElement.setAttribute('data-hue', state.settings.themeHue || 'antracite');
+                document.documentElement.setAttribute('data-hue', state.settings.themeHue || 'morbido');
                 if (typeof renderThemeHuePicker === 'function') renderThemeHuePicker();
 
                 // Toggle Vista Integrata vs Vista Separata Classica

@@ -43,7 +43,7 @@ const voci = (app) => [...$(app, 'listaPalette').querySelectorAll('[data-i]')].m
   cerca(app, 'via roma');
   t('si cerca anche nel testo delle note', gruppi(app).includes('Nelle note'));
   cerca(app, 'bip');
-  t('si trovano le impostazioni', gruppi(app)[0] === 'Impostazioni' && voci(app)[0] === 'Bip Sonoro');
+  t('si trovano le impostazioni', gruppi(app)[0] === 'Impostazioni' && voci(app)[0] === 'Bip a ogni colpo');
   cerca(app, 'classico');
   t('si trovano i template di report', gruppi(app).includes('Template di report'));
   cerca(app, 'nardo');

@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 
 const radice = path.join(__dirname, '..');
-const css = fs.readFileSync(path.join(radice, 'src/css/01_app.css'), 'utf8');
+const css = fs.readFileSync(path.join(radice, 'src/css/01_app.css'), 'utf8') + '\n' + fs.readFileSync(path.join(radice, 'src/css/07_stile-morbido.css'), 'utf8');
 const regole = fs.readFileSync(path.join(radice, 'src/css/03_regole-di-stile.css'), 'utf8');
 
 function colore(v) {
@@ -51,7 +51,7 @@ for (const m of css.matchAll(/\n\s*([^\n{}]*data-hue[^\n{}]*)\{([^}]*)\}/g)) {
   palette[`${nome}/${tema}`] = token(m[2]);
 }
 const nomi = Object.keys(palette);
-if (nomi.length !== 16) { ko++; console.log(`KO attese 16 combinazioni palette/tema, trovate ${nomi.length}`); }
+if (nomi.length !== 18) { ko++; console.log(`KO attese 18 combinazioni palette/tema, trovate ${nomi.length}`); }
 
 for (const p of nomi) {
   const t = palette[p];

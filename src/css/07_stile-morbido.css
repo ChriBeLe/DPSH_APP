@@ -1,0 +1,315 @@
+        /* =========================================================================
+           STILE «MORBIDO» (scelto da Romeo il 30/11/2026 fra quattro proposte).
+           Fondo grigio-azzurro chiaro, superfici bianche con angoli tondi e ombra leggera,
+           niente bordi dove basta l'ombra, un solo accento blu scuro (#34509e, non il blu di serie).
+           Pulizia del 30/11 (Romeo): un solo tasto forte per schermata, tasti piatti senza ombra,
+           niente animazioni decorative, azioni rare come testo blu. Vale per la Home e per le
+           Impostazioni; i colori (palette «Morbido») valgono per tutta l'app.
+           Regola di Romeo: mai un riquadro dentro un altro. Una superficie bianca contiene
+           solo testo, righe sottili, interruttori e tasti.
+           ========================================================================= */
+
+        /* ---- Palette «Morbido»: scuro (il tema di serie) e chiaro ---- */
+        [data-hue="morbido"], :root:not([data-hue]) {
+            --bg-main: #11151c; --bg-card: #1a2029; --bg-card-hover: #232b36; --bg-sunken: #0c1015;
+            --text-main: #eef1f6; --text-muted: #9aa5b6;
+            --accent: #9aaee6; --accent-hover: #879dd9; --accent-ink: #b4c3ef;
+            --accent-soft: rgba(154, 174, 230, 0.16);
+            --border: #29313d; --border-strong: #3d4757; --border-control: #66748a;
+            --on-accent: #0d1220;
+            --overlay: rgba(4, 7, 12, 0.7);
+            --shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px -10px rgba(0, 0, 0, 0.5);
+        }
+        [data-hue="morbido"][data-theme="light"], :root:not([data-hue])[data-theme="light"] {
+            --bg-main: #eef1f5; --bg-card: #ffffff; --bg-card-hover: #f3f5f9; --bg-sunken: #e6eaf0;
+            --text-main: #141a24; --text-muted: #5a6577;
+            --accent: #34509e; --accent-hover: #2b4486; --accent-ink: #2c4790;
+            --accent-soft: #e2e7f5;
+            --border: #e1e5ec; --border-strong: #b7c0ce; --border-control: #748096;
+            --on-accent: #ffffff;
+            --overlay: rgba(20, 26, 36, 0.38);
+            --shadow: 0 18px 40px -14px rgba(20, 26, 36, 0.22);
+            --shadow-sm: 0 1px 2px rgba(20, 26, 36, 0.05), 0 8px 24px -12px rgba(20, 26, 36, 0.14);
+        }
+
+        /* Angoli più tondi in tutta l'app (le forme non dipendono dalla palette). */
+        :root { --radius-lg: 18px; --radius-md: 12px; --radius-sm: 8px; }
+        /* Il grigio della voce scelta e del passaggio del mouse su fondo pagina (barra laterale, gruppi). */
+        :root { --hover-pagina: color-mix(in srgb, var(--text-main) 8%, transparent); }
+
+        /* =====================  HOME  ===================== */
+        #viewHome .t-schermata { font-size: calc(var(--fs-schermata) + 4px); font-weight: 800; letter-spacing: -0.02em; }
+        #viewHome .home-conteggi { font-variant-numeric: tabular-nums; }
+
+        /* Tasti della Home: piatti, angoli 10 px, senza ombra. Uno solo è pieno di blu. */
+        #viewHome .bt, #viewHome .bt-icona.bordato { border: none; background: var(--bg-card); box-shadow: none; border-radius: 10px; }
+        #viewHome .bt.bt-principale { background: var(--accent); color: var(--on-accent); }
+        #viewHome .bt:hover:not(:disabled), #viewHome .bt-icona.bordato:hover:not(:disabled) { background: var(--bg-card-hover); }
+        #viewHome .bt.bt-principale:hover:not(:disabled) { background: var(--accent-hover); }
+
+        /* «Nuovo progetto ▾»: un tasto diviso. La freccetta apre gli altri modi (QR, Excel). */
+        .bt-diviso { position: relative; display: inline-flex; }
+        #viewHome .bt-diviso > .bt-principale:first-child { border-radius: 10px 0 0 10px; }
+        #viewHome .bt-diviso > .bt-freccia { min-width: 0; width: 36px; padding: 0; justify-content: center; border-radius: 0 10px 10px 0; border-left: 1px solid color-mix(in srgb, var(--on-accent) 35%, transparent); }
+        .bt-diviso > .menu-azioni { right: 0; left: auto; min-width: 220px; }
+        .home-comandi [hidden] { display: none !important; }
+        /* Le tre viste: icone su fondo piatto, quella scelta su un grigio leggero (non un riquadro nel riquadro). */
+        #viewHome .schede-vista-home { background: transparent; border: none; box-shadow: none; }
+        #viewHome .schede-vista-home button[aria-selected="true"] { background: var(--hover-pagina); }
+        #viewHome .schede-vista-home.con-cursore::before { background: var(--hover-pagina); box-shadow: none; }
+        #viewHome .schede-vista-home button[aria-selected="true"] .ico, #viewHome .schede-vista-home.con-cursore > [aria-selected="true"] { color: var(--text-main); }
+
+        /* Ricerca e «Ordina»: campi piatti, niente bordo e niente ombra. */
+        #viewHome .campo-cerca input { background: var(--bg-card); border: none; border-radius: 10px; box-shadow: none; }
+        #viewHome .campo-cerca input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        #viewHome .ordina-progetti select { border: none; border-radius: 10px; background: transparent; box-shadow: none; color: var(--text-muted); font-weight: 600; }
+        #viewHome .ordina-progetti select:hover { background: var(--bg-card-hover); color: var(--text-main); }
+
+        /* Testata della Home sul telefono: ≡ e, solo quando serve, Annulla. Il resto è nella barra laterale. */
+        #viewHome .home-azioni > :not(.cronologia-telefono), #viewHome .home-azioni > .cronologia-telefono:disabled { display: none; }
+        #btnLatoTelefono { flex: 0 0 auto; width: 44px; height: 44px; margin-left: -10px; background: none; border: none; color: var(--text-main); }
+        @media (min-width: 1024px) { #btnLatoTelefono { display: none; } }
+
+        /* Le card dei progetti: superficie bianca, ombra leggera, niente bordo. */
+        #viewHome .card-progetto { border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+        #viewHome .card-progetto-stato { border: none; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent); padding: 0 10px; }
+        /* Due righe: il nome, poi «comune · prove · data». Luogo, numeri e data separati solo nella tabella del PC. */
+        #viewHome .card-progetto-luogo, #viewHome .card-progetto-numeri, #viewHome .card-progetto-data { display: none; }
+        #viewHome .card-progetto-nome { font-size: calc(var(--fs-testo) + 0.5px); font-weight: 700; }
+        #viewHome .card-progetto-meta { font-size: var(--fs-didascalia); color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* Senza GPS: niente riquadro grigio al posto della miniatura, solo la parola nella riga. */
+        #viewHome .home-progetti[data-vista] .card-progetto-anteprima.senza-gps { display: none; }
+        #viewHome .home-progetti[data-vista="griglia"] .card-progetto-nogps { display: block; }
+        #viewHome .home-progetti[data-vista="griglia"] .card-progetto-nogps > span { display: none; }
+
+        /* Anteprime: la miniatura è un'immagine con gli angoli tondi dentro la card, staccata dai bordi. */
+        #viewHome .home-progetti[data-vista="griglia"] { align-items: start; }
+        #viewHome .home-progetti[data-vista="griglia"] .card-progetto-apri { padding: 8px 0 var(--sp-3); }
+        #viewHome .home-progetti[data-vista="griglia"] .card-progetto:has(.senza-gps) .card-progetto-apri { padding-top: 14px; }
+        #viewHome .home-progetti[data-vista="griglia"] .card-progetto-anteprima { width: calc(100% - 16px); margin: 0 8px; border: none; border-radius: calc(var(--radius-lg) - 6px); }
+        #viewHome .home-progetti[data-vista="griglia"] .card-progetto-altro { right: 10px; top: 10px; }
+
+        /* Elenco: ogni progetto una riga staccata, con la miniatura piccola a sinistra. */
+        #viewHome .home-progetti[data-vista="elenco"] { gap: var(--sp-2); }
+        #viewHome .home-progetti[data-vista="elenco"] .card-progetto-apri { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-auto-rows: auto; column-gap: var(--sp-3); row-gap: 2px; align-items: center; padding: 10px var(--sp-1) 10px 10px; }
+        #viewHome .home-progetti[data-vista="elenco"] .card-progetto-anteprima { display: flex; grid-column: 1; grid-row: 1 / span 4; width: 76px; aspect-ratio: 16 / 11; border: none; border-radius: var(--radius-md); align-self: center; }
+        #viewHome .home-progetti[data-vista="elenco"] .card-progetto-anteprima > span { display: none; }
+        #viewHome .home-progetti[data-vista="elenco"] .card-progetto-apri > :not(.card-progetto-anteprima) { grid-column: 2; }
+        #viewHome .home-progetti[data-vista="elenco"] .card-progetto:has(.senza-gps) .card-progetto-apri { grid-template-columns: minmax(0, 1fr); padding-left: 16px; }
+        #viewHome .home-progetti[data-vista="elenco"] .card-progetto:has(.senza-gps) .card-progetto-apri > * { grid-column: 1; }
+
+        /* Mappa e «Nessun progetto»: stessa superficie morbida. */
+        #viewHome .home-mappa { border: none; box-shadow: var(--shadow-sm); }
+        #viewHome .home-vuota { border: none; box-shadow: var(--shadow-sm); }
+
+        /* La riga gialla del promemoria resta un avviso, ma tonda come il resto. */
+        #viewHome #homePromemoriaBackup { border-radius: var(--radius-md); }
+
+        /* Telefono: testata leggera (icone senza fondo), comandi come pillole che vanno a capo. */
+        @media (max-width: 760px) {
+            #viewHome .home-testata { align-items: center; justify-content: flex-start; gap: 4px; }
+            #viewHome .home-titoli { flex: 1 1 auto; }
+            #viewHome .home-azioni { gap: 0; margin-right: -6px; }
+            #viewHome .home-azioni .bt-icona.bordato { width: 40px; height: 40px; background: transparent; }
+            #viewHome .home-comandi { display: flex; gap: var(--sp-2); }
+            #viewHome .home-comandi .bt { flex: 0 0 auto; min-height: 42px; padding: 0 16px; font-size: var(--fs-testo); }
+            #viewHome .home-comandi .bt-freccia { padding: 0; }
+            #viewHome #filtroStatoProgetti .pillola { border: none; background: transparent; box-shadow: none; color: var(--text-muted); }
+            #viewHome #filtroStatoProgetti .pillola[aria-pressed="true"], #viewHome #filtroStatoProgetti .pillola.is-active { background: var(--text-main); color: var(--bg-main); }
+        }
+
+        @media (min-width: 761px) {
+            /* PC: in alto il titolo e i comandi; sotto, in una riga, cerca, «Ordina» e le viste. */
+            #viewHome.home { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: var(--sp-4); column-gap: var(--sp-3); }
+            #viewHome .home-titoli { grid-column: 1; grid-row: 1; }
+            #viewHome .home-comandi { grid-column: 2 / -1; grid-row: 1; justify-self: end; gap: var(--sp-2); }
+            #viewHome #homePromemoriaBackup { grid-column: 1 / -1; grid-row: 2; }
+            #viewHome .home-cerca-riga .campo-cerca { grid-column: 1; grid-row: 4; width: min(100%, 420px); }
+            #viewHome #homeOrdineProgetti { grid-column: 2; grid-row: 4; justify-self: end; }
+            #viewHome #homeVistaProgetti { grid-column: 3; grid-row: 4; justify-self: end; }
+            #viewHome #homeProjectsContainer, #viewHome #homeMappaProgetti, #viewHome #homeMappaNota { grid-column: 1 / -1; grid-row: 5; }
+            #viewHome #homeMappaNota { grid-row: 6; }
+            /* PC: l'elenco torna una tabella a colonne in UNA superficie (le righe non sono riquadri). */
+            #viewHome .home-progetti:not([data-vista="griglia"]):has(.card-progetto) { border: none; box-shadow: var(--shadow-sm); gap: 0; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto { box-shadow: none; border-radius: 0; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) :is(.card-progetto-luogo, .card-progetto-numeri, .card-progetto-data) { display: block; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto-meta { display: none; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto-anteprima.senza-gps { display: block; visibility: hidden; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto:has(.senza-gps) .card-progetto-apri { grid-template-columns: 64px var(--colonne-progetti); padding-left: 10px; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto:has(.senza-gps) .card-progetto-apri > * { grid-column: auto; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto-apri { display: grid; grid-template-columns: 64px var(--colonne-progetti); column-gap: var(--sp-4); padding: 8px var(--sp-2) 8px 10px; }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto-anteprima { grid-row: auto; width: 64px; aspect-ratio: 16 / 10; border-radius: var(--radius-sm); }
+            #viewHome .home-progetti:not([data-vista="griglia"]) .card-progetto-apri > :not(.card-progetto-anteprima) { grid-column: auto; }
+            #viewHome .home-progetti:not([data-vista="griglia"]):has(.card-progetto) .progetti-colonne { grid-template-columns: 64px var(--colonne-progetti); padding-left: 10px; }
+            #viewHome .home-progetti:not([data-vista="griglia"]):has(.card-progetto) .progetti-colonne::before { content: ""; }
+            #viewHome .home-progetti[data-vista="griglia"] { gap: var(--sp-5, 20px); }
+        }
+
+        /* =====================  IMPOSTAZIONI  ===================== */
+        /* Una pagina sopra l'app. PC: gruppi a sinistra, gruppo scelto a destra. Telefono: una cosa alla volta. */
+        .imp {
+            position: fixed; inset: 0; z-index: 1200;
+            display: grid; grid-template-columns: 272px minmax(0, 1fr);
+            background: var(--bg-main); color: var(--text-main);
+            opacity: 0; visibility: hidden; translate: 0 12px;
+            transition: opacity var(--mov-medio) var(--ease-entra), translate var(--mov-medio) var(--ease-entra), visibility 0s linear var(--mov-medio);
+        }
+        .imp.open { opacity: 1; visibility: visible; translate: 0 0; transition: opacity var(--mov-medio) var(--ease-entra), translate var(--mov-medio) var(--ease-entra), visibility 0s; }
+        /* L'ombra dietro non serve: la pagina copre tutto. Resta per il tocco fuori, che qui non c'è. */
+        .drawer-overlay { display: none; }
+
+        .imp-lato {
+            display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; overflow-y: auto;
+            padding: calc(var(--sp-5, 20px) + env(safe-area-inset-top, 0px)) var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-left, 0px));
+        }
+        .imp-testa { display: flex; align-items: center; gap: 6px; padding: 0 0 var(--sp-3); }
+        .imp-titolo { margin: 0; font-size: calc(var(--fs-testo) + 2.5px); font-weight: 800; }
+        /* Tasto a icona (chiudi, indietro): niente fondo finché non ci si passa sopra. */
+        .imp-chiudi {
+            flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+            border: none; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer;
+        }
+        .imp-chiudi:hover { background: var(--hover-pagina); color: var(--text-main); }
+        .imp-chiudi .ico { width: 18px; height: 18px; }
+
+        /* I gruppi: solo testo, come le voci della barra laterale. */
+        .imp-gruppi { display: flex; flex-direction: column; gap: 1px; }
+        .imp-voce {
+            display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 10px;
+            border: none; border-radius: var(--radius-sm); background: transparent; color: var(--text-main);
+            font-family: inherit; font-size: var(--fs-testo); font-weight: 550; text-align: left; cursor: pointer;
+        }
+        .imp-voce:hover { background: var(--hover-pagina); }
+        .imp-voce.is-attivo { background: var(--hover-pagina); font-weight: 700; }
+        .imp-versione { margin: auto 0 0; padding: var(--sp-4) 10px 0; font-size: var(--fs-didascalia); color: var(--text-muted); }
+        .imp-versione span { font-family: var(--font-mono); }
+
+        .imp-pagine {
+            min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+            padding: calc(var(--sp-5, 20px) + env(safe-area-inset-top, 0px)) max(var(--sp-6), env(safe-area-inset-right, 0px)) calc(var(--sp-8, 32px) + env(safe-area-inset-bottom, 0px)) var(--sp-6);
+        }
+        .imp-gruppo { max-width: 680px; display: flex; flex-direction: column; gap: var(--sp-4); }
+        .imp-gruppo[hidden] { display: none; }
+        .imp-gruppo-testa { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+        .imp-gruppo-testa h2 { margin: 0; padding: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--text-main); text-transform: none; }
+        .imp-indietro { display: none; }
+
+        /* LA superficie del gruppo: bianca, tonda, ombra leggera. Dentro solo righe. */
+        .imp-righe { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 0 18px; }
+        .setting-row {
+            display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+            min-height: 60px; padding: 12px 0; border-top: 1px solid var(--border);
+        }
+        /* La linea sta SOPRA ogni riga tranne la prima della superficie (anche dentro i blocchi che
+           compaiono e spariscono, come «Google collegato» e gli strumenti di debug). */
+        .imp-righe > .setting-row:first-child, .imp-righe > div:first-child > .setting-row:first-child { border-top: none; }
+        .setting-text { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .setting-label { font-size: var(--fs-testo); font-weight: 650; color: var(--text-main); line-height: 1.3; }
+        .setting-desc { font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.45; }
+        .setting-desc:empty { display: none; }
+        .setting-control { flex: 0 0 auto; }
+        .imp-riga-alta { flex-wrap: wrap; align-items: flex-start; }
+        .imp-riga-alta .setting-text { flex-basis: 100%; }
+
+        /* Le azioni nelle righe: parole blu, non tasti. */
+        .imp-azione {
+            min-height: 32px; padding: 0 4px; border: none; background: none; color: var(--accent-ink);
+            font-family: inherit; font-size: var(--fs-testo); font-weight: 700; white-space: nowrap; cursor: pointer;
+        }
+        .imp-azione:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+        .imp-azione:disabled { opacity: .4; cursor: default; }
+        .imp-azione-pericolo { color: var(--pericolo-testo, var(--danger)); }
+        .imp-azioni { display: inline-flex; gap: 10px; }
+
+        /* Tema: tre scelte in un segmento. */
+        .imp-segmenti { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bg-sunken); }
+        .imp-segmenti button { min-height: 32px; padding: 0 14px; border: none; border-radius: 999px; background: transparent; color: var(--text-muted); font-family: inherit; font-size: var(--fs-didascalia); font-weight: 700; cursor: pointer; }
+        .imp-segmenti button[aria-checked="true"] { background: var(--bg-card); color: var(--text-main); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+
+        /* Colore: tondi con il nome sotto, l'anello su quello scelto. */
+        .imp-colori { display: flex; flex-wrap: wrap; gap: 6px 4px; }
+        .imp-colore { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; padding: 6px 2px; border: none; background: none; color: var(--text-muted); font-family: inherit; cursor: pointer; }
+        .imp-colore-tondo { width: 28px; height: 28px; border-radius: 50%; background: var(--tondo); box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 3px transparent; transition: box-shadow var(--mov-breve) var(--ease-inloco); }
+        .imp-colore-nome { font-size: 11.5px; font-weight: 700; }
+        .imp-colore[aria-checked="true"] { color: var(--text-main); }
+        .imp-colore[aria-checked="true"] .imp-colore-tondo { box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text-main); }
+
+        /* Spazio occupato: una barra sottile. */
+        .imp-barra { height: 6px; margin: 8px 0 4px; border-radius: 999px; background: var(--bg-sunken); overflow: hidden; max-width: 360px; }
+        .imp-barra-pieno { height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width var(--mov-lungo) var(--ease-entra), background var(--mov-lungo) var(--ease-entra); }
+        .imp-nota { margin: 2px 4px 0; font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.5; }
+        .imp-testo-mono { padding: 0 0 12px; font-family: var(--font-mono); font-size: var(--fs-didascalia); line-height: 1.5; color: var(--text-muted); word-break: break-word; }
+        .imp-dettagli { display: block; }
+        .imp-dettagli summary { cursor: pointer; }
+        .imp-dettagli .setting-desc { margin-top: 6px; }
+
+        /* ---- Telefono: prima l'elenco dei gruppi, poi il gruppo a tutto schermo ---- */
+        @media (max-width: 760px) {
+            .imp { grid-template-columns: minmax(0, 1fr); }
+            .imp-lato { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+            .imp-gruppi { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 0 6px; gap: 0; }
+            .imp-voce { border-radius: 0; min-height: 52px; border-bottom: 1px solid var(--border); }
+            .imp-voce:last-child { border-bottom: none; }
+            .imp-voce.is-attivo { background: transparent; font-weight: 550; }
+            .imp-voce::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--text-muted); border-top: 2px solid var(--text-muted); rotate: 45deg; flex: 0 0 auto; }
+            .imp-versione { text-align: center; padding-top: var(--sp-5, 20px); }
+            .imp-pagine { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+            .imp-indietro { display: grid; }
+            .imp[data-gruppo-aperto=""] .imp-pagine { display: none; }
+            .imp:not([data-gruppo-aperto=""]) .imp-lato { display: none; }
+            .imp-righe { padding: 0 14px; }
+            .setting-row { flex-wrap: wrap; }
+            .setting-row > .imp-azione, .setting-row > .imp-azioni, .setting-row > .imp-segmenti { margin-left: auto; }
+        }
+        @media (prefers-reduced-motion: reduce) { .imp { transition: none; } }
+
+        /* =====================  BARRA LATERALE, COME IN NOTION (30/11/2026)  =====================
+           Stesso fondo della pagina, niente bordi. PC: «« la chiude, da chiusa resta ≡ che al passaggio
+           del mouse diventa »» (pezzo js/072e). Telefono: entra da sinistra col tasto ≡ della Home.
+           La barra in basso c'è solo col contatore acceso (body.pc-stato-acceso, pezzo 071a). */
+        .pc-lato-titolo { padding: 14px 10px 6px; font-size: var(--fs-didascalia); font-weight: 700; text-transform: none; letter-spacing: 0; }
+        .pc-lato-titolo:first-child { padding-top: 6px; }
+        .pc-lato-sezione { margin-top: 0; }
+        .pc-lato .pc-filtro { min-height: 34px; padding: 0 10px; font-weight: 550; }
+        .pc-lato [aria-current] { background: var(--hover-pagina); box-shadow: none; font-weight: 700; }
+        .pc-lato .pc-lato-piede { margin-top: auto; }
+        .pc-lato button:hover { background: var(--hover-pagina); }
+        .lato-velo, .bt-lato { display: none; }
+
+        @media (min-width: 1024px) {
+            .pc-barra { background: var(--bg-main); border-bottom: none; padding-left: var(--sp-2); }
+            .pc-lato { bottom: 0; background: var(--bg-main); border-right: none; padding: 6px 10px 14px; transition: transform var(--mov-medio) var(--ease-inloco); }
+            body { padding-bottom: 0; transition: padding-left var(--mov-medio) var(--ease-inloco); }
+            .pc-stato { display: none; }
+            body.pc-stato-acceso { padding-bottom: 30px; }
+            body.pc-stato-acceso .pc-stato { display: flex; }
+            body.pc-stato-acceso .pc-lato { bottom: 30px; }
+            #pcBtnImpostazioni { display: none; }
+
+            body.lato-chiuso { padding-left: 0; }
+            body.lato-chiuso .pc-lato { transform: translateX(-100%); visibility: hidden; transition: transform var(--mov-medio) var(--ease-inloco), visibility 0s linear var(--mov-medio); }
+            .pc-barra .bt-lato { display: grid; flex: 0 0 auto; width: 34px; height: 34px; place-items: center; border: none; border-radius: var(--radius-sm); background: none; color: var(--text-muted); }
+            .pc-barra .bt-lato:hover { background: var(--hover-pagina); color: var(--text-main); }
+            .bt-lato .ico { display: none; }
+            body:not(.lato-chiuso) .bt-lato .ico-lato-chiudi,
+            body.lato-chiuso .bt-lato:not(:hover):not(:focus-visible) .ico-lato-menu,
+            body.lato-chiuso .bt-lato:is(:hover, :focus-visible) .ico-lato-apri { display: block; }
+        }
+
+        @media not all and (min-width: 1024px) {
+            .pc-lato {
+                display: flex; position: fixed; top: 0; bottom: 0; left: 0; z-index: 1100;
+                width: min(300px, 85vw); box-sizing: border-box; overflow-y: auto; flex-direction: column; gap: 1px;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 10px calc(14px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+                background: var(--bg-main); box-shadow: 0 0 40px rgba(0, 0, 0, .2);
+                transform: translateX(-105%); visibility: hidden;
+                transition: transform var(--mov-medio) var(--ease-entra), visibility 0s linear var(--mov-medio);
+            }
+            .pc-lato::before { content: "DPSH"; padding: 4px 10px 6px; font-size: calc(var(--fs-testo) + 2.5px); font-weight: 800; }
+            body.lato-telefono-aperto .pc-lato { transform: none; visibility: visible; transition: transform var(--mov-medio) var(--ease-entra), visibility 0s; }
+            .lato-velo { display: block; position: fixed; inset: 0; z-index: 1099; background: var(--overlay); opacity: 0; visibility: hidden; transition: opacity var(--mov-medio) var(--ease-entra), visibility 0s linear var(--mov-medio); }
+            body.lato-telefono-aperto .lato-velo { opacity: 1; visibility: visible; transition: opacity var(--mov-medio) var(--ease-entra), visibility 0s; }
+            .pc-lato .pc-filtro { min-height: 40px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .pc-lato, body, .lato-velo { transition: none !important; } }

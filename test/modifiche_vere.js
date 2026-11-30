@@ -120,7 +120,8 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
     // tre preferenze che la 2 → 3 cambia di proposito (vedi schema_e_migrazioni / tasto_registra).
     const V = a.E('VERSIONE_SCHEMA_DATI');
     t('i dati del formato 1 si caricano e si riscrivono nel formato attuale', salvato.versioneSchema === V && V >= 2);
-    const FUORI = new Set(['updatedAt', 'expandedMode', 'compactMode', 'tastoRegistraVisibile']);
+    // themeHue: la palette è dell'app; dal 30/11/2026 passa una volta sola da Antracite a Morbido (072d).
+    const FUORI = new Set(['updatedAt', 'expandedMode', 'compactMode', 'tastoRegistraVisibile', 'themeHue']);
     // La 3 → 4 arrotonda al millimetro start, end e currentDepthStart (le fixture hanno 1,9999999999999998).
     const PROF = new Set(['start', 'end', 'currentDepthStart']);
     const senza = (x) => JSON.parse(JSON.stringify(x, (k, v) => (FUORI.has(k) ? undefined : (PROF.has(k) && typeof v === 'number' ? Math.round(v * 1000) / 1000 : v))));

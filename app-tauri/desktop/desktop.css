@@ -21,10 +21,7 @@
     /* Il contenuto usa tutta la finestra, con un tetto sugli schermi molto larghi */
     main { max-width: 1760px; }
 
-    /* Home: i comandi non escono più dalla finestra */
-    .home { grid-template-columns: minmax(130px, 1fr) minmax(160px, 420px) auto; }
-    .home-comandi { gap: 6px; }
-    .home-comandi .bt { padding: 0 var(--sp-3); }
+    /* Home: la griglia (righe e colonne) la decide lo stile «Morbido», src/css/07_stile-morbido.css. */
 
     /* Mai un box dentro un altro box (regola di Romeo, 30/11/2026): nel Registro la legenda e la tabella
        stanno nella card senza bordo e senza fondo proprio; le separa una riga. */
@@ -37,26 +34,7 @@
     .bt-icona .ico, .chiudi-x .ico { width: 16px; height: 16px; }
     .bt .ico, .pc-lato .ico { width: 16px; height: 16px; }
 
-    /* Home: riga «Recenti», senza bordi né fondo: testo su una linea, separata da una riga sottile */
-    .home-recenti { grid-column: 1 / -1; grid-row: 2;
-        }
-    #viewHome #homePromemoriaBackup { grid-row: 3; }
-    #viewHome #homeOrdineProgetti, #viewHome #homeVistaProgetti { grid-row: 4; }
-    #viewHome #homeProjectsContainer, #viewHome #homeMappaProgetti, #viewHome #homeMappaNota { grid-row: 5; }
-    .home-recenti { display: flex; align-items: baseline; gap: var(--sp-4); flex-wrap: wrap; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
-    .home-recenti[hidden] { display: none; }
-    .home-recenti-titolo { margin: 0; font-size: var(--fs-didascalia); font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); }
-    .home-recenti button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 280px; padding: 4px 8px; border: none; border-radius: var(--radius-sm); background: none; font: inherit; color: var(--text-main); text-align: left; cursor: pointer; }
-    .home-recenti button:hover { background: var(--bg-card-hover); }
-    .home-recenti strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-testo); }
-    .home-recenti span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-didascalia); color: var(--text-muted); }
-
-    /* Barra laterale chiudibile */
-    .pc-lato { transition: transform var(--mov-medio) var(--ease-inloco); }
-    body { transition: padding-left var(--mov-medio) var(--ease-inloco); }
-    body.lato-chiuso { padding-left: 0; }
-    body.lato-chiuso .pc-lato { transform: translateX(-100%); visibility: hidden; transition: transform var(--mov-medio) var(--ease-inloco), visibility 0s linear var(--mov-medio); }
-    .pc-barra .bt-lato { flex: 0 0 auto; }
+    /* La barra laterale chiudibile: stili in src/css/07_stile-morbido.css. */
     .pc-percorso { min-width: 120px; }
 }
 /* Finestre strette (761-1000 px): barra di stato su una riga, comandi della barra in alto più corti */
@@ -67,7 +45,6 @@
     .pc-barra-azioni .bt .ico { margin: 0; }
     .omnibar { min-width: 0; }
 }
-@media (min-width: 761px) and (prefers-reduced-motion: reduce) { .pc-lato, body { transition: none !important; } }
 
 /* Finestra di aggiornamento e novità: un solo box, dentro solo testo e bottoni */
 dialog.agg-finestra { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 32px); overflow-y: auto; width: min(460px, calc(100vw - 32px)); padding: var(--sp-6); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-card); color: var(--text-main); box-shadow: var(--shadow); }

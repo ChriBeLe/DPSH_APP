@@ -429,31 +429,6 @@
         :root .nuovaprova-riga-testo-ellissi { font-size: var(--fs-testo); font-weight: 700; flex: 1; display: flex; align-items: center; gap: var(--sp-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         :root .nuovaprova-ellissi { overflow: hidden; text-overflow: ellipsis; }
 
-        /* ---- 42_drawer.html ---- */
-        :root .menu-did-muto { font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.5; }
-        :root .menu-sfondo-bordo { height: 8px; border-radius: 999px; background: var(--bg-card-hover); overflow: hidden; border: 1px solid var(--border); }
-        :root .menu-sfondo { height: 100%; width: 0%; background: var(--accent); transition: width var(--mov-lungo) var(--ease-entra), background var(--mov-lungo) var(--ease-entra); }
-        :root .menu-did-muto2 { font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.6; }
-        :root .menu-did-muto-mt { font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.5; margin-top: var(--sp-2); }
-        :root .menu-did-sfondo-bordo { background: var(--bg-card-hover); color: var(--text-main); border: 1px solid var(--border); font-size: var(--fs-didascalia); padding: var(--sp-3) var(--sp-1); font-weight: 700; }
-        :root .menu-did-muto3 { font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.45; }
-        :root .menu-did-sfondo-bordo2 { background: var(--bg-card-hover); color: var(--text-main); border: 1px solid var(--border); font-size: var(--fs-didascalia); padding: var(--sp-3) var(--sp-1); font-weight: 700; width: 100%; }
-        :root .menu-did { font-size: var(--fs-didascalia); color: var(--text-main); line-height: 1.45; }
-        :root .menu-did-sfondo-bordo3 { background: var(--info-soft); color: var(--info); border: 1px solid var(--info); font-size: var(--fs-didascalia); padding: var(--sp-3) var(--sp-1); font-weight: 700; }
-        :root .menu-x { width: 100%; }
-        :root .menu-x2 { opacity: .7; margin-left: var(--sp-1); }
-        :root .menu-x3 { flex-direction: column; align-items: stretch; gap: var(--sp-2); }
-        :root .menu-x4 { transition: transform var(--mov-medio) var(--ease-entra); flex-shrink: 0; }
-        :root .menu-mt { flex-direction: column; gap: var(--sp-4); margin-top: var(--sp-3); }
-        :root .menu-mt2 { margin-top: var(--sp-3); }
-        :root .menu-did-sfondo-bordo4 { width: 100%; background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(168, 85, 247, 0.4); font-weight: 700; font-size: var(--fs-didascalia); }
-        :root .menu-did-sfondo-bordo5 { font-size: var(--fs-didascalia); line-height: 1.5; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--sp-3); margin-top: var(--sp-3); font-family: var(--font-mono); word-break: break-word; }
-        :root .menu-did-muto-mt2 { font-size: var(--fs-didascalia); color: var(--text-muted); margin-top: var(--sp-3); line-height: 1.5; }
-        :root .menu-q11 { width: 11px; height: 11px; }
-        :root .menu-did-sfondo-bordo6 { width: 100%; margin-top: var(--sp-3); background: var(--bg-card-hover); color: var(--text-main); border: 1px solid var(--border); font-size: var(--fs-didascalia); padding: var(--sp-2); }
-        :root .menu-pericolo { color: var(--pericolo-testo); border-color: var(--danger); width: 100%; }
-        :root .menu-did-muto-pad { text-align: center; font-size: var(--fs-didascalia); color: var(--text-muted); line-height: 1.6; padding: var(--sp-1) 0 var(--sp-3); }
-        :root .menu-x5 { font-family: var(--font-mono); font-weight: 700; color: var(--text-main); }
 
         /* ---- 44_modalPalette.html ---- */
         :root .pal-riga-mt { display: flex; justify-content: flex-end; margin-top: var(--sp-3); }

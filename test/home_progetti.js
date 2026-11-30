@@ -9,7 +9,7 @@
 //    il ⋯ a destra ha le azioni di progetto, note comprese;
 //  - dentro la card: stato, «Comune · Committente: X», «N prove · n/N GPS · N foto»,
 //    «Modificato il gg/mm/aaaa · ultima aperta: Prova N»;
-//  - stato vuoto con un solo «Nuovo progetto» e un solo «Ricevi un progetto»;
+//  - stato vuoto con un solo «Nuovo progetto» («Ricevi un progetto» è nella barra laterale);
 //  - template: niente «in uso su questa prova» dalla Home, niente «non modificabile»;
 //  - via i «Chiudi» doppi (Esporta, Foto, Template) e i doppioni del cassetto;
 //  - la striscia «Salvataggio sospeso» spinge giù il contenuto;
@@ -132,7 +132,9 @@ const chiudiAvvisi = async app => { for (let i = 0; i < 3 && app.dialogo(); i++)
   vuota.E("switchView('home')");
   await attesa(30);
   const conta = re => [...$(vuota, 'viewHome').querySelectorAll('button')].filter(b => !nascosto(vuota.w, b) && re.test(b.textContent.trim())).length;
-  t('un solo «Nuovo progetto» e un solo «Ricevi un progetto»', conta(/^Nuovo progetto$/i) === 1 && conta(/^Ricevi un progetto$/) === 1);
+  // 30/11/2026: «Ricevi un progetto» sta nella barra laterale (sezione Dati), non fra i tasti della Home.
+  vuota.E("apriLatoTelefono()");
+  t('un solo «Nuovo progetto»; «Ricevi un progetto» nella barra laterale', conta(/^Nuovo progetto$/i) === 1 && conta(/^Ricevi un progetto$/) === 0 && !!vuota.d.querySelector('#pcLato [data-strumento="btnHomeImportProject"]'));
   t('e il testo che spiega cosa fare', /Nessun progetto/.test($(vuota, 'homeProjectsContainer').textContent));
   t('«0 progetti · 0 prove»', $(vuota, 'lblHomeConteggi').textContent === '0 progetti · 0 prove');
   vuota.chiudi();

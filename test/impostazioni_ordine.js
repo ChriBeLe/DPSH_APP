@@ -22,8 +22,18 @@ const titoli = app => [...$(app, 'drawerMenu').querySelectorAll('.drawer-section
   app.E('openProject(Object.keys(state.projects)[0])');
   await attesa(80);
 
-  t('le sezioni nell\'ordine del prototipo', JSON.stringify(titoli(app)) === JSON.stringify(
-    ['In campo', 'Spazio occupato', 'Copie automatiche', 'Copia di tutti i progetti', 'Libreria', 'Account Google', 'Assistente IA', 'Aspetto', 'Funzioni Sperimentali', 'Reset']));
+  // Impostazioni rifatte il 30/11/2026: sei gruppi (a lato sul PC), dentro le sezioni.
+  t('i sei gruppi nell\'ordine scelto', JSON.stringify([...$(app, 'drawerMenu').querySelectorAll('[data-imp-vai]')].map(e => e.textContent.trim())) === JSON.stringify(
+    ['Generale', 'In campo', 'Dati e copie', 'Account', 'Assistente IA', 'Avanzate']));
+  t('le sezioni nell\'ordine dei gruppi', JSON.stringify(titoli(app)) === JSON.stringify(
+    ['Generale', 'In campo', 'Dati e copie', 'Account', 'Assistente IA', 'Avanzate']));
+  app.E("mostraGruppoImpostazioni('dati')");
+  t('un gruppo alla volta', $(app, 'drawerMenu').querySelectorAll('[data-imp-gruppo]:not([hidden])').length === 1 && !$(app, 'drawerMenu').querySelector('[data-imp-gruppo="dati"]').hidden);
+  app.E("impostaTema('chiaro')");
+  t('tema «Chiaro» dal segmento', app.d.documentElement.getAttribute('data-theme') === 'light' && $(app, 'impTema').querySelector('[data-tema="chiaro"]').getAttribute('aria-checked') === 'true');
+  app.E("impostaTema('scuro')");
+  t('tema «Scuro» dal segmento', app.d.documentElement.getAttribute('data-theme') !== 'light');
+  t('la palette di serie diventa «Morbido» una volta sola', app.E('state.settings.themeHue') === 'morbido' && app.w.localStorage.getItem('dpsh.stileMorbido') === '1');
 
   const chk = $(app, 'chkTastoRegistra');
   t('«Tasto Registra» in «In campo», acceso come nella prova', chk.checked && chk.closest('.drawer-section').textContent.includes('In campo'));

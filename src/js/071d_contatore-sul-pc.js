@@ -12,7 +12,7 @@
 
             document.addEventListener('keydown', (e) => {
                 if (!suPc() || state.uiState.currentView !== 'field' || e.ctrlKey || e.metaKey || e.altKey || staScrivendo(e)) return;
-                if (document.querySelector('.modal.open, .drawer.open')) return;
+                if (document.querySelector('.modal.open, .imp.open')) return;
                 const k = e.key.toLowerCase();
                 if (k === 'c') { e.preventDefault(); return interruttoreContatorePc(); }
                 if (state.settings.contatoreSuPc !== true) return;

@@ -12,6 +12,7 @@ css/05_classi-schermate.css
 css/05_assistente-ia.css
 css/06_leggi-foglio.css
 css/05_leaflet.css
+css/07_stile-morbido.css
 shell/03_fine-head.html
 markup/00_icone-e-schermate-principali.html
 markup/01_modalPhoto.html
@@ -224,6 +225,8 @@ js/072_fase-3-modal-fallback-gps-foto.js
 js/072a_foto-in-ingresso-orienta-e-comprimi.js
 js/072b_leggi-foglio-di-campo.js
 js/072c_avvisi-e-riepilogo-giornata.js
+js/072d_impostazioni-a-gruppi.js
+js/072e_barra-laterale.js
 js/074_conversione-prove-del-sito-vecchio.js
 js/075_importa-dati-del-sito-vecchio.js
 js/076_aggiornamenti-e-uso-senza-rete.js

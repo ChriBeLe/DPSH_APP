@@ -132,7 +132,7 @@
                 if (e.key === 'Escape') return chiudiMenuRiga();
                 if (!suPc() || state.uiState.currentView !== 'field' || e.ctrlKey || e.altKey || e.metaKey) return;
                 if (staScrivendo(e)) return;
-                if (document.querySelector('.modal.open, .drawer.open')) return;
+                if (document.querySelector('.modal.open, .imp.open')) return;
                 if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                     const righe = righeVisibili();
                     if (!righe.length) return;

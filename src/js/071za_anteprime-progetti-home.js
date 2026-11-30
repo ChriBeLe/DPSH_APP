@@ -49,7 +49,10 @@
             function vistaHomeScelta() {
                 let v = null;
                 try { v = localStorage.getItem('dpsh.vistaHome'); } catch (_) { /* predefinita */ }
-                return vociVistaHome().some(o => o.id === v) ? v : 'griglia';
+                if (vociVistaHome().some(o => o.id === v)) return v;
+                // La prima volta: sul PC le anteprime grandi, sul telefono l'elenco con la miniatura
+                // piccola (scelte di Romeo del 28/11 e del 30/11/2026).
+                return (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) ? 'elenco' : 'griglia';
             }
             function scegliVistaHome(v) {
                 if (!vociVistaHome().some(o => o.id === v)) return false;
@@ -460,7 +463,7 @@
                 if (nota && !conMappa) nota.style.display = 'none';
                 if (!visibili || !visibili.length) return vista;
                 leggiMiniatureSalvate().then(() => visibili.forEach(mostraMiniaturaNellaHome));
-                if (vista === 'griglia') accodaMiniatureProgetti(visibili);
+                if (vista !== 'mappa') accodaMiniatureProgetti(visibili); // anche l'elenco mostra la miniatura (piccola)
                 if (conMappa) renderMappaProgettiHome(visibili);
                 return vista;
             }

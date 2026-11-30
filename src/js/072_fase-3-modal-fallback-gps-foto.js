@@ -759,6 +759,7 @@
             // Impostazioni, mai nelle pagine principali. Il tema chiaro/scuro resta un asse
             // indipendente: sceglie luminosità, questo sceglie la tonalità.
             const THEME_HUES = [
+                { id: 'morbido', label: 'Morbido', swatch: '#34509e' },
                 { id: 'antracite', label: 'Antracite', swatch: '#11bec3' },
                 { id: 'arenaria', label: 'Arenaria', swatch: '#caae7a' },
                 { id: 'ardesia', label: 'Ardesia', swatch: '#6883a7' },
@@ -771,12 +772,11 @@
             function renderThemeHuePicker() {
                 const box = document.getElementById('themeHuePicker');
                 if (!box) return;
-                const current = state.settings.themeHue || 'antracite';
+                const current = state.settings.themeHue || 'morbido';
+                // Un tondo di colore con il nome sotto; quello scelto ha un anello. Niente riquadri.
                 box.innerHTML = THEME_HUES.map(h => `
-                    <button type="button" class="pbtn theme-hue-opt" data-hue-id="${h.id}" title="${h.label}"
-                        style="display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 4px 5px; border-radius:var(--radius-sm); background:${h.id === current ? 'var(--bg-card-hover)' : 'transparent'}; border:1.5px solid ${h.id === current ? 'var(--accent)' : 'var(--border)'}; min-width:56px;">
-                        <span style="width:22px; height:22px; border-radius:50%; background:${h.swatch}; border:2px solid var(--bg-card); box-shadow:0 0 0 1px var(--border);"></span>
-                        <span style="font-size:10px; font-weight:700; color:${h.id === current ? 'var(--text-main)' : 'var(--text-muted)'};">${h.label}</span>
+                    <button type="button" class="imp-colore theme-hue-opt" data-hue-id="${h.id}" role="radio" aria-checked="${h.id === current}" title="${h.label}" style="--tondo:${h.swatch}">
+                        <span class="imp-colore-tondo"></span><span class="imp-colore-nome">${h.label}</span>
                     </button>
                 `).join('');
                 box.querySelectorAll('.theme-hue-opt').forEach(btn => {
