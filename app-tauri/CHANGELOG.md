@@ -1,9 +1,5 @@
 # Novità di DPSH per PC
 
-## 0.2.1 — 30/11/2026
-- Accesso con Google: ora parte anche dalla app da PC. Si apre il browser di Windows; dopo il login torni a DPSH.
-- L'accesso resta valido: la app lo rinnova da sola, senza chiedere di nuovo.
-
 ## 0.2.0 — 30/11/2026
 - Aggiornamento automatico: all'avvio la app controlla se c'è una versione nuova e la installa con un clic.
 - Qui sotto trovi le novità dopo ogni aggiornamento, al primo avvio.
