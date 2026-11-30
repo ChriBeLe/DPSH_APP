@@ -405,8 +405,8 @@
                     if (a.righello != null) L.righello = !!a.righello;
                     if (a.scala_vera != null) L.scalaVera = !!a.scala_vera;
                     if (a.mini_vista != null) L.miniVista = !!a.mini_vista;
-                    if (a.terreno_stretto != null && !!a.terreno_stretto !== !!L.terrenoStretto) { L.terrenoStretto = !!a.terreno_stretto; datiVista3dCorrenti = datiVista3d(pr); if (datiVista3dCorrenti) inquadraCorpo3d(); }
-                    if (a.esagerazione != null) { if (!Number.isFinite(a.esagerazione)) throw new Error('Esagerazione non valida.'); const prima = vista3d.ex; vista3d.ex = Math.max(1, Math.min(30, Math.round(a.esagerazione))); if (prima > 1 && vista3d.ex === 1 && datiVista3dCorrenti) inquadraCorpo3d(); }
+                    if (a.terreno_stretto != null && !!a.terreno_stretto !== !!L.terrenoStretto) { L.terrenoStretto = !!a.terreno_stretto; datiVista3dCorrenti = datiVista3d(pr); }
+                    if (a.esagerazione != null) { if (!Number.isFinite(a.esagerazione)) throw new Error('Esagerazione non valida.'); vista3d.ex = Math.max(1, Math.min(30, Math.round(a.esagerazione))); }
                     if (a.inquadra && datiVista3dCorrenti) inquadraCorpo3d();
                     if (document.getElementById('modalVista3d').classList.contains('open')) { renderLivelli3d(); renderVista3d(); }
                     return { righello: !!L.righello, scalaVera: !!L.scalaVera, miniVista: !!L.miniVista, terrenoStretto: !!L.terrenoStretto, esagerazione: vista3d.ex, zoom: Math.round(vista3d.zoom * 100) / 100, vistaAperta: document.getElementById('modalVista3d').classList.contains('open') };
