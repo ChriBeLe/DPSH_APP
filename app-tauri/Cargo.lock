@@ -683,6 +683,7 @@ name = "dpsh"
 version = "0.2.0"
 dependencies = [
  "dpsh-core",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-process",
