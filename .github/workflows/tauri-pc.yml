@@ -17,10 +17,14 @@ jobs:
           node app-tauri/golden/genera.js --verifica
           node app-tauri/golden/genera_migrazioni.js --verifica
       - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
       - uses: swatinem/rust-cache@v2
         with: { workspaces: app-tauri }
       - name: Il Rust dà gli stessi numeri del JS
-        run: cargo test -p dpsh-core
+        run: |
+          cargo test -p dpsh-core
+          cargo build -p dpsh-wasm --target wasm32-unknown-unknown --release
+          node golden/prova_ponte.js
         working-directory: app-tauri
 
   build:
@@ -33,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
       - uses: swatinem/rust-cache@v2
         with: { workspaces: app-tauri }
       - name: Librerie Linux

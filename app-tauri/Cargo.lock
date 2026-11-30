@@ -670,6 +670,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "dpsh-wasm"
+version = "0.1.0"
+dependencies = [
+ "dpsh-core",
+]
+
+[[package]]
 name = "dtoa"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"

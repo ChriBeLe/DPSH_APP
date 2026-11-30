@@ -1,0 +1,11 @@
+[package]
+name = "dpsh-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "dpsh-core per il browser: il motore Rust chiamato in modo sincrono dall'HTML"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+dpsh-core = { path = "../core" }
