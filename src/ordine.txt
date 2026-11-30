@@ -67,6 +67,7 @@ markup/47c_esportaGis.html
 markup/47c_trovaDtm.html
 markup/47d_qr.html
 markup/47d_mappeOffline.html
+markup/47e_schedaProgetto.html
 shell/03b_apre-sheetjs.html
 vendor/xlsx.full.min.js
 shell/03c_chiude-sheetjs-apre-exceljs.html

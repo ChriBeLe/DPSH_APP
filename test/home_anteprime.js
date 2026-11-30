@@ -63,6 +63,34 @@ const chiudiAvvisi = async app => { for (let i = 0; i < 3 && app.dialogo(); i++)
   try { app.E("(AI_STRUMENTI || []).find(s => s.n === 'vista_home').run({ vista: 'boh' })"); } catch (e) { errore = String(e.message || e); }
   t('vista sconosciuta: errore chiaro', /Vista sconosciuta/.test(errore));
 
+
+  console.log('--- Scheda del progetto (30/11/2026) ---');
+  const conGpsId = app.E("Object.keys(state.projects).find(id => centroProgettoHome(state.projects[id]))");
+  const senzaId = app.E("Object.keys(state.projects).find(id => !centroProgettoHome(state.projects[id]))");
+  const d = app.E(`datiSchedaProgetto(${JSON.stringify(conGpsId)})`);
+  t('dati della scheda: nome, prove, coordinate', !!d && !!d.nome && d.prove.length > 0 && !!d.centro && d.proveConGps > 0);
+  t('progetto che non c\'è: null', app.E("datiSchedaProgetto('nessuno')") === null);
+  t('apriSchedaProgetto apre la finestra', app.E(`apriSchedaProgetto(${JSON.stringify(conGpsId)})`) === true && $(app, 'modalSchedaProgetto').classList.contains('open'));
+  t('titolo = nome del progetto', $(app, 'titoloSchedaProgetto').textContent === d.nome);
+  const corpo = $(app, 'corpoSchedaProgetto');
+  t('sezioni Dove, Prove, Date', ['Dove', 'Prove', 'Date'].every(n => [...corpo.querySelectorAll('.scheda-progetto-titolo')].some(h => h.textContent === n)));
+  t('una riga per prova', corpo.querySelectorAll('.scheda-progetto-prove li').length === d.prove.length);
+  t('nessun riquadro dentro la scheda', !corpo.querySelector('.card-progetto-anteprima, .card, .home-mappa'));
+  clic(app, $(app, 'btnChiudiSchedaProgetto'));
+  t('✕ chiude la scheda', !$(app, 'modalSchedaProgetto').classList.contains('open'));
+  app.E(`apriSchedaProgetto(${JSON.stringify(senzaId)})`);
+  t('progetto senza GPS: lo dice', /Nessuna prova con GPS/.test($(app, 'corpoSchedaProgetto').textContent));
+  clic(app, $(app, 'btnSchedaProgettoApri'));
+  await attesa(50);
+  t('«Apri progetto» chiude la scheda e apre il progetto', !$(app, 'modalSchedaProgetto').classList.contains('open') && app.E('state.currentProjectId') === senzaId);
+  app.E("switchView('home')");
+  t('c\'è lo strumento IA scheda_progetto', app.E("AI_STRUMENTI.map(s => s.n)").includes('scheda_progetto'));
+  const ia = app.E(`AI_STRUMENTI.find(s => s.n === 'scheda_progetto').run({ progetto_id: ${JSON.stringify(conGpsId)}, mostra: true })`);
+  t('scheda_progetto dà i dati e apre la scheda', ia.id === conGpsId && $(app, 'modalSchedaProgetto').classList.contains('open'));
+  let err2 = '';
+  try { app.E("AI_STRUMENTI.find(s => s.n === 'scheda_progetto').run({ progetto_id: 'boh' })"); } catch (e) { err2 = String(e.message || e); }
+  t('scheda_progetto: progetto sconosciuto, errore chiaro', /non trovato/.test(err2));
+
   console.log(`\n${ok} ok, ${ko} KO`);
   process.exit(ko ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
