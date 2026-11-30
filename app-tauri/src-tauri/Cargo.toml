@@ -1,6 +1,6 @@
 [package]
 name = "dpsh"
-version = "0.2.0"
+version = "0.2.1"
 description = "DPSH Field Collector (Tauri)"
 edition = "2021"
 
