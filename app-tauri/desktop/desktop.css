@@ -1,0 +1,45 @@
+/* Layout PC per la copia Tauri. Si aggiunge in fondo a index.html (prepara.py); il telefono e il web non cambiano.
+   Scelte di Romeo (30/11/2026): barra laterale + contenuto fluido, densità media, colori neutri con un solo accento,
+   barra chiudibile con un tasto e Ctrl B. */
+
+/* Colori neutri: grigi senza tinta, accento turchese solo per azioni e selezione. Vale per la palette di base. */
+:root:not([data-hue]), [data-hue="antracite"] {
+    --bg-main: #191919; --bg-card: #242424; --bg-card-hover: #303030; --bg-sunken: #131313;
+    --text-main: #f0f0f0; --text-muted: #9b9b9b;
+    --border: #363636; --border-strong: #4d4d4d; --border-control: #6a6a6a;
+}
+:root:not([data-hue])[data-theme="light"], [data-hue="antracite"][data-theme="light"] {
+    --bg-main: #f7f7f6; --bg-card: #ffffff; --bg-card-hover: #eeeeed; --bg-sunken: #efefee;
+    --text-main: #1f1f1f; --text-muted: #5f5f5e;
+    --border: #e3e3e1; --border-strong: #a3a3a0; --border-control: #7d7d7a;
+}
+
+@media (min-width: 761px) {
+    /* Densità media */
+    :root { --fs-testo: 15px; --fs-didascalia: 12.5px; }
+
+    /* Il contenuto usa tutta la finestra, con un tetto sugli schermi molto larghi */
+    main { max-width: 1760px; }
+
+    /* Home: i comandi non escono più dalla finestra */
+    .home { grid-template-columns: minmax(130px, 1fr) minmax(160px, 420px) auto; }
+    .home-comandi { gap: 6px; }
+    .home-comandi .bt { padding: 0 var(--sp-3); }
+
+    /* Barra laterale chiudibile */
+    .pc-lato { transition: transform var(--mov-medio) var(--ease-inloco); }
+    body { transition: padding-left var(--mov-medio) var(--ease-inloco); }
+    body.lato-chiuso { padding-left: 0; }
+    body.lato-chiuso .pc-lato { transform: translateX(-100%); visibility: hidden; transition: transform var(--mov-medio) var(--ease-inloco), visibility 0s linear var(--mov-medio); }
+    .pc-barra .bt-lato { flex: 0 0 auto; }
+    .pc-percorso { min-width: 120px; }
+}
+/* Finestre strette (761-1000 px): barra di stato su una riga, comandi della barra in alto più corti */
+@media (min-width: 761px) and (max-width: 1000px) {
+    .pc-stato { white-space: nowrap; overflow: hidden; }
+    #pcStatoAiuto { display: none; }
+    .pc-barra-azioni .bt { font-size: 0; gap: 0; padding: 0 10px; }
+    .pc-barra-azioni .bt .ico { margin: 0; }
+    .omnibar { min-width: 0; }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) { .pc-lato, body { transition: none !important; } }
