@@ -84,7 +84,8 @@ const percorso = (app) => [...$(app, 'pcPercorso').querySelectorAll('li')].map(l
   t('si rivede dalla guida delle scorciatoie, ed Esc la chiude', !guida.hidden && !$(app, 'modalScorciatoie').classList.contains('open'));
   app.d.body.dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   t('(chiusa)', guida.hidden);
-  t('barra di stato: aiuto e versione', /doppio clic/.test($(app, 'pcStatoAiuto').textContent) && /DPSH \d/.test($(app, 'pcStatoVersione').textContent));
+  // 30/11/2026: la barra in basso c'è solo col contatore acceso; altrove niente consigli né versione.
+  t('barra di stato solo col contatore', $(app, 'pcStatoAiuto').textContent === '' && $(app, 'pcStatoVersione').textContent === '' && !app.d.body.classList.contains('pc-stato-acceso'));
 
   clic(app, $(app, 'pcPercorso').querySelector('[data-vista="project"]'));
   t('il percorso riporta al progetto', app.E('state.uiState.currentView') === 'project');

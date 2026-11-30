@@ -462,7 +462,7 @@
 
                 if (s.stimaDisponibile && s.quota > 0) {
                     const pct = Math.min(100, (s.usato / s.quota) * 100);
-                    elRiepilogo.innerHTML = `<strong>${formattaByte(s.usato)}</strong> usati su <strong>${formattaByte(s.quota)}</strong> concessi all'app (${pct.toFixed(1)}%).`;
+                    elRiepilogo.textContent = `${formattaByte(s.usato)} su ${formattaByte(s.quota)}`;
                     if (elBarra) {
                         elBarra.style.width = `${Math.max(pct, 1)}%`;
                         // Il colore cambia solo quando c'è davvero da preoccuparsi: una barra sempre
@@ -472,21 +472,20 @@
                 } else {
                     // Alcuni browser (e certe WebView dentro un APK) non espongono la stima: meglio
                     // dirlo che mostrare uno zero che sembrerebbe "non stai occupando niente".
-                    elRiepilogo.innerHTML = 'Questo dispositivo non comunica lo spazio totale disponibile. Qui sotto trovi comunque quanto occupano i tuoi dati.';
+                    elRiepilogo.textContent = 'Spazio totale non disponibile su questo dispositivo';
                     if (elBarra) elBarra.style.width = '0%';
                 }
 
                 if (elDettaglio) {
-                    elDettaglio.innerHTML = [
-                        `Progetti, prove e template: <strong>${formattaByte(s.localStorageBytes)}</strong>`,
-                        `Foto: <strong>${formattaByte(s.fotoBytes)}</strong> (${s.fotoCount})`,
-                        s.grandiCount > 0 ? `Dati grandi (carte intestate, DTM): <strong>${formattaByte(s.grandiBytes)}</strong> (${s.grandiCount})` : '',
-                        s.noteCount > 0 ? `Immagini nelle note: <strong>${formattaByte(s.noteBytes)}</strong> (${s.noteCount})` : '',
-                        copieAutomatiche.indice.length > 0 ? `Copie automatiche: <strong>${formattaByte(copieAutomatiche.indice.reduce((n, v) => n + (v.byte || 0), 0))}</strong> (${copieAutomatiche.indice.length})` : '',
-                        s.orfaneCount > 0
-                            ? `<span style="color:var(--danger); font-weight:700;">Recuperabili: ${formattaByte(s.orfaneBytes)} in ${s.orfaneCount} immagini di progetti eliminati</span>`
-                            : `<span style="color:var(--success);">✓ Nessuna immagine da recuperare</span>`
-                    ].filter(Boolean).join('<br>');
+                    // Una riga sola: dati, foto e, se ci sono, i dati grandi e le immagini delle note.
+                    elDettaglio.textContent = [
+                        `dati ${formattaByte(s.localStorageBytes)}`,
+                        `foto ${formattaByte(s.fotoBytes)}`,
+                        s.grandiCount > 0 ? `carte e DTM ${formattaByte(s.grandiBytes)}` : '',
+                        s.noteCount > 0 ? `note ${formattaByte(s.noteBytes)}` : ''
+                    ].filter(Boolean).join(' · ');
+                    const elOrfane = document.getElementById('lblFotoOrfane');
+                    if (elOrfane) elOrfane.textContent = s.orfaneCount > 0 ? `${s.orfaneCount} da progetti eliminati · ${formattaByte(s.orfaneBytes)}` : 'Nessuna';
                 }
                 // «Errori recenti»: gli errori ignorati (registroErrori, 002), utili in un APK senza console.
                 const elErrori = document.getElementById('spazioErrori');
@@ -497,15 +496,12 @@
                     } else {
                         const ultimi = reg.voci.slice(-5).reverse().map(v =>
                             `${new Date(v.quando).toLocaleTimeString('it-IT')} · ${testoSicuro(v.dove)}: ${testoSicuro(v.messaggio).slice(0, 80)}`);
-                        elErrori.innerHTML = `<strong>Errori recenti: ${reg.conteggio}</strong> (non bloccanti)<br>${ultimi.join('<br>')}`;
+                        elErrori.innerHTML = `Errori recenti: ${reg.conteggio}<br>${ultimi.join('<br>')}`;
                     }
                 }
                 if (btnOrfane) {
                     btnOrfane.disabled = s.orfaneCount === 0;
-                    btnOrfane.style.opacity = s.orfaneCount === 0 ? '0.5' : '1';
-                    btnOrfane.innerHTML = s.orfaneCount > 0
-                        ? `<svg class="ico"><use href="#i-trash"/></svg> Recupera ${formattaByte(s.orfaneBytes)}`
-                        : `<svg class="ico"><use href="#i-trash"/></svg> Foto orfane`;
+                    btnOrfane.textContent = 'Elimina';
                 }
             }
 

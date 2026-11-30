@@ -23,10 +23,10 @@ const titoli = app => [...$(app, 'drawerMenu').querySelectorAll('.drawer-section
   await attesa(80);
 
   // Impostazioni rifatte il 30/11/2026: sei gruppi (a lato sul PC), dentro le sezioni.
-  t('i sei gruppi nell\'ordine scelto', JSON.stringify([...$(app, 'drawerMenu').querySelectorAll('[data-imp-vai] strong')].map(e => e.textContent.trim())) === JSON.stringify(
+  t('i sei gruppi nell\'ordine scelto', JSON.stringify([...$(app, 'drawerMenu').querySelectorAll('[data-imp-vai]')].map(e => e.textContent.trim())) === JSON.stringify(
     ['Generale', 'In campo', 'Dati e copie', 'Account', 'Assistente IA', 'Avanzate']));
   t('le sezioni nell\'ordine dei gruppi', JSON.stringify(titoli(app)) === JSON.stringify(
-    ['Aspetto', 'In campo', 'Spazio occupato', 'Copie automatiche', 'Copia di tutti i progetti', 'Libreria', 'Account Google', 'Assistente IA', 'Reset']));
+    ['Generale', 'In campo', 'Dati e copie', 'Account', 'Assistente IA', 'Avanzate']));
   app.E("mostraGruppoImpostazioni('dati')");
   t('un gruppo alla volta', $(app, 'drawerMenu').querySelectorAll('[data-imp-gruppo]:not([hidden])').length === 1 && !$(app, 'drawerMenu').querySelector('[data-imp-gruppo="dati"]').hidden);
   app.E("impostaTema('chiaro')");

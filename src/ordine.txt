@@ -226,6 +226,7 @@ js/072a_foto-in-ingresso-orienta-e-comprimi.js
 js/072b_leggi-foglio-di-campo.js
 js/072c_avvisi-e-riepilogo-giornata.js
 js/072d_impostazioni-a-gruppi.js
+js/072e_barra-laterale.js
 js/074_conversione-prove-del-sito-vecchio.js
 js/075_importa-dati-del-sito-vecchio.js
 js/076_aggiornamenti-e-uso-senza-rete.js

@@ -9,8 +9,11 @@
                 el.innerHTML = html;
                 ultimoScrittoPc.set(el, html);
             }
+            // In fondo alla barra, in ogni schermata: le Impostazioni (come in Notion).
+            const PIEDE_LATO = `<button type="button" class="pc-filtro pc-lato-piede" data-impostazioni="generale"><svg class="ico"><use href="#i-settings"/></svg><span class="pc-voce-nome">Impostazioni</span></button>`;
             function renderPc() {
-                if (!window.matchMedia('(min-width: 1024px)').matches) return;
+                // Sul telefono la barra laterale si disegna solo quando la si apre (≡, pezzo 072e).
+                if (!window.matchMedia('(min-width: 1024px)').matches && !document.body.classList.contains('lato-telefono-aperto')) return;
                 const vista = (state.uiState && state.uiState.currentView) || 'home';
                 const progetti = state.projects || {};
                 const proj = vista !== 'home' ? progetti[state.currentProjectId] : null;
@@ -47,6 +50,12 @@
                     righe.push('<div class="pc-lato-titolo pc-lato-sezione">Strumenti</div>');
                     righe.push(`<button type="button" class="pc-filtro" data-strumento="btnOpenReportTemplatesHome"><svg class="ico"><use href="#i-file"/></svg><span class="pc-voce-nome">Template di report</span></button>`);
                     righe.push(`<button type="button" class="pc-filtro" data-strumento="btnOpenArchiveManagerHome"><svg class="ico"><use href="#i-database"/></svg><span class="pc-voce-nome">Archivio litologico</span></button>`);
+                    righe.push(`<button type="button" class="pc-filtro" data-strumento="btnRiepilogoGiornata"><svg class="ico"><use href="#i-clipboard"/></svg><span class="pc-voce-nome">Riepilogo della giornata</span></button>`);
+                    // DATI (Romeo, 30/11/2026): ricevere un progetto o una copia sta qui, non fra i tasti della Home.
+                    righe.push('<div class="pc-lato-titolo pc-lato-sezione">Dati</div>');
+                    righe.push(`<button type="button" class="pc-filtro" data-strumento="btnHomeImportProject"><svg class="ico"><use href="#i-download"/></svg><span class="pc-voce-nome">Ricevi un progetto</span></button>`);
+                    righe.push(`<button type="button" class="pc-filtro" data-impostazioni="dati"><svg class="ico"><use href="#i-file"/></svg><span class="pc-voce-nome">Copia di tutti i progetti</span></button>`);
+                    righe.push(PIEDE_LATO);
                     scriviSeCambia(document.getElementById('pcLato'), righe.join(''));
                 } else {
                     // Stesso ordine della Home, scelto col menu «Ordina»: aprire un progetto non lo sposta.
@@ -99,17 +108,17 @@
                         // In fondo alle prove del progetto aperto, il tasto per aggiungerne una.
                         righe.push(`<button type="button" class="pc-nuova-prova" data-nuova-prova title="Nuova prova in questo progetto"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nuova prova</button>`);
                     });
+                    righe.push(PIEDE_LATO);
                     scriviSeCambia(document.getElementById('pcLato'), righe.join(''));
                 }
 
-                document.getElementById('pcStatoAiuto').textContent = ({
-                    home: 'Clic su un progetto per aprirlo · tasto destro: le sue azioni',
-                    project: 'Clic su una prova per aprirla · tasto destro: le sue azioni',
-                    field: state.settings.contatoreSuPc === true
-                        ? 'Contatore: Spazio un colpo · Backspace toglie · Invio registra · F2 modifica la riga scelta · C spegne'
-                        : 'Clic sceglie · doppio clic o Invio modifica · tasto destro: azioni · ↑ ↓ scorrono · Canc elimina'
-                }[vista] || '') + (vista === 'field' ? '' : ' · Esc chiude le finestre');
-                document.getElementById('pcStatoVersione').textContent = 'Ctrl K comandi · Ctrl Z annulla · ? guida · DPSH ' + APP_VERSIONE;
+                // La barra in basso c'è solo col contatore acceso, dove i tasti non si indovinano. Il resto
+                // dei consigli era rumore (Romeo, 30/11/2026): le scorciatoie stanno nella guida (?).
+                const aiuto = vista === 'field' && state.settings.contatoreSuPc === true
+                    ? 'Contatore: Spazio un colpo · Backspace toglie · Invio registra · F2 modifica la riga scelta · C spegne' : '';
+                document.getElementById('pcStatoAiuto').textContent = aiuto;
+                document.getElementById('pcStatoVersione').textContent = '';
+                document.body.classList.toggle('pc-stato-acceso', !!aiuto);
                 if (vista === 'field') forseGuidaRapida();
             }
 
@@ -184,7 +193,9 @@
                 if (!b) return;
                 if ('nuovaProva' in b.dataset) return openNewSurveyModal();
                 if (b.dataset.filtro) { filtroStatoProgetti = b.dataset.filtro; return renderHomeProjects(); }
+                if (b.dataset.strumento || b.dataset.impostazioni) chiudiLatoTelefono();
                 if (b.dataset.strumento) return document.getElementById(b.dataset.strumento).click();
+                if (b.dataset.impostazioni) { openDrawer(); return mostraGruppoImpostazioni(b.dataset.impostazioni); }
                 apriDalLato(b.dataset.progetto, b.dataset.prova);
             });
             document.getElementById('pcBtnConsegna').addEventListener('click', () => {

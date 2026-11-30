@@ -303,9 +303,10 @@
                 if (altri) altri.parentNode.insertBefore(portaQr, altri.nextSibling);
                 portaQr.addEventListener('click', () => { const pid = portaProgettoId; chiudiPortaProgetto(); apriQr(pid, 'mostra'); });
                 const homeQr = document.createElement('button');
-                homeQr.type = 'button'; homeQr.className = 'bt'; homeQr.id = 'btnHomeQr'; homeQr.title = 'Ricevi un progetto piccolo leggendo codici QR con la fotocamera';
-                homeQr.innerHTML = '<svg class="ico"><use href="#i-camera"/></svg>Leggi QR';
-                const hi = document.getElementById('btnHomeImportProject');
-                if (hi) hi.parentNode.insertBefore(homeQr, hi.nextSibling);
+                homeQr.type = 'button'; homeQr.id = 'btnHomeQr'; homeQr.setAttribute('role', 'menuitem'); homeQr.title = 'Ricevi un progetto piccolo leggendo codici QR con la fotocamera';
+                homeQr.textContent = 'Leggi codici QR';
+                // Nel menu della freccetta di «Nuovo progetto», prima di «Da Excel».
+                const menuNuovo = document.getElementById('menuNuovoProgetto');
+                if (menuNuovo) menuNuovo.insertBefore(homeQr, menuNuovo.firstChild);
                 homeQr.addEventListener('click', () => apriQr(null, 'leggi'));
             }

@@ -103,6 +103,9 @@
 <symbol id="i-indice-pagina" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8.5h6"/><path d="M7 12h8"/><path d="M7 15.5h4"/><path d="M17 8.5h.01"/><path d="M17 12h.01"/><path d="M17 15.5h.01"/></symbol>
 <symbol id="i-duplica" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M14.5 11.5v6"/><path d="M11.5 14.5h6"/></symbol>
 <symbol id="i-rinomina" viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
+<!-- «« e »»: chiudere e aprire la barra laterale, come in Notion. -->
+<symbol id="i-chevrons-left" viewBox="0 0 24 24"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></symbol>
+<symbol id="i-chevrons-right" viewBox="0 0 24 24"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></symbol>
         </defs>
     </svg>
 
@@ -111,6 +114,9 @@
     <!-- Il velo dietro l'omnibar aperta: scurisce la pagina, un clic la chiude. -->
     <div class="omnibar-velo" id="omnibarVelo"></div>
     <nav class="pc-barra" id="pcBarra" aria-label="Percorso">
+        <!-- La barra laterale si chiude e si apre come in Notion: «« quando è aperta, ≡ quando è chiusa
+             (al passaggio del mouse diventa »»). Anche Ctrl B. Pezzo js/072e. -->
+        <button type="button" class="bt-icona bt-lato" id="btnLatoPc" aria-controls="pcLato" aria-expanded="true" aria-label="Barra laterale" title="Barra laterale (Ctrl B)"><svg class="ico ico-lato-chiudi" aria-hidden="true"><use href="#i-chevrons-left"/></svg><svg class="ico ico-lato-menu" aria-hidden="true"><use href="#i-menu"/></svg><svg class="ico ico-lato-apri" aria-hidden="true"><use href="#i-chevrons-right"/></svg></button>
         <ol class="pc-percorso" id="pcPercorso"></ol>
         <!-- L'OMNIBAR (pezzo 071c): una casella sola per cercare tutto, comandi, progetti, prove,
              note, strati, archivio, template, impostazioni. Ctrl K ci porta il cursore. -->
@@ -137,6 +143,8 @@
         </div>
     </nav>
     <aside class="pc-lato" id="pcLato" aria-label="Progetti e prove"></aside>
+    <!-- Sul telefono la barra laterale entra da sinistra: dietro, un velo che al tocco la chiude. -->
+    <div class="lato-velo" id="latoVelo"></div>
     <footer class="pc-stato" id="pcStato"><span id="pcStatoAiuto"></span><span id="pcStatoVersione"></span></footer>
     <!-- Il menu del tasto destro sulle righe del Registro e sulle barre del grafico (PC). -->
     <div class="menu-azioni menu-contesto" id="menuRiga" role="menu"></div>
@@ -216,6 +224,7 @@
              pagina. -->
         <div id="viewHome" class="home" style="display: none;">
             <div class="home-testata">
+                <button type="button" class="bt-icona" id="btnLatoTelefono" aria-controls="pcLato" aria-expanded="false" aria-label="Menu" title="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
                 <div class="home-titoli">
                     <h1 class="t-schermata">Progetti</h1>
                     <div class="home-conteggi" id="lblHomeConteggi"></div>
@@ -232,10 +241,18 @@
                 </div>
             </div>
 
+            <!-- UN SOLO TASTO FORTE (Romeo, 30/11/2026): «Nuovo progetto». La freccetta accanto apre gli altri
+                 modi di creare un progetto (codici QR, Excel). «Ricevi un progetto» sta nella barra laterale,
+                 sezione Dati; qui resta il suo tasto nascosto, che la barra e Ctrl K premono. -->
             <div class="home-comandi" id="homeComandi">
-                <button type="button" class="bt bt-principale" id="btnHomeNewProject"><svg class="ico"><use href="#i-plus"/></svg>Nuovo progetto</button>
-                <button type="button" class="bt" id="btnHomeImportProject" title="Ricevi un progetto da un altro dispositivo (pacchetto), oppure importa un JSON o uno ZIP"><svg class="ico"><use href="#i-download"/></svg>Ricevi un progetto</button>
-                <button type="button" class="bt" id="btnHomeImportExcel" title="Importa da un Excel le prove (colpi ogni 20 cm) e gli strati"><svg class="ico"><use href="#i-upload"/></svg>Da Excel</button>
+                <div class="bt-diviso menu-ancora">
+                    <button type="button" class="bt bt-principale" id="btnHomeNewProject"><svg class="ico"><use href="#i-plus"/></svg>Nuovo progetto</button>
+                    <button type="button" class="bt bt-principale bt-freccia" id="btnHomeNuovoAltro" aria-haspopup="menu" aria-expanded="false" aria-label="Altri modi di creare un progetto" title="Altri modi di creare un progetto"><svg class="ico"><use href="#i-chevron-down"/></svg></button>
+                    <div class="menu-azioni" id="menuNuovoProgetto" role="menu">
+                        <button type="button" role="menuitem" id="btnHomeImportExcel" title="Importa da un Excel le prove (colpi ogni 20 cm) e gli strati">Da Excel</button>
+                    </div>
+                </div>
+                <button type="button" class="bt" id="btnHomeImportProject" hidden title="Ricevi un progetto da un altro dispositivo (pacchetto), oppure importa un JSON o uno ZIP">Ricevi un progetto</button>
                 <input type="file" id="fileImportExcel" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
                 <input type="file" id="fileImportProjectJson" accept="application/json,.json,.zip,application/zip" style="display:none;">
             </div>

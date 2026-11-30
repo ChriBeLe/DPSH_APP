@@ -365,17 +365,17 @@
                     const ultima = copieAutomatiche.indice.reduce((m, v) => Math.max(m, v.quando), 0);
                     const peso = copieAutomatiche.indice.reduce((s, v) => s + (v.byte || 0), 0);
                     lblCopie.innerHTML = n === 0
-                        ? 'Nessuna copia ancora: la prima arriva dopo qualche minuto di lavoro o prima di una cancellazione.'
-                        : `Ultima: <strong>${formattaQuandoCopia(ultima)}</strong> · ${n} ${n === 1 ? 'copia' : 'copie'} (${formattaByte(peso)}). Si salvano da sole ogni 5 minuti di lavoro e prima di ogni cancellazione.`;
+                        ? 'Nessuna copia ancora'
+                        : `Ultima ${formattaQuandoCopia(ultima)} · ${n} ${n === 1 ? 'copia' : 'copie'} (${formattaByte(peso)})`;
                 }
                 const lblBackup = document.getElementById('lblUltimoBackup');
                 if (lblBackup) {
                     const ts = state.ultimoBackupCompleto;
                     if (!ts) {
-                        lblBackup.innerHTML = 'Ultimo backup completo: <strong>mai</strong>, su questo dispositivo.';
+                        lblBackup.innerHTML = 'Ultima: mai';
                     } else {
                         const dopo = Object.values(state.projects || {}).some(pr => ((pr && pr.updatedAt) || 0) > ts + 120000);
-                        lblBackup.innerHTML = `Ultimo backup completo: <strong>${formatUltimoUtilizzo(ts)}</strong>${dopo ? ' · con modifiche successive' : ' · niente di nuovo da allora'}.`;
+                        lblBackup.innerHTML = `Ultima: ${formatUltimoUtilizzo(ts)}${dopo ? ' · ci sono modifiche dopo' : ''}`;
                     }
                 }
             }

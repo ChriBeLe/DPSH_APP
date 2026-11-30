@@ -22,7 +22,7 @@ const scrivi = (app, el, v) => { el.value = v; el.dispatchEvent(new app.w.Event(
 
   console.log('--- Nomi e voci ---');
   t('Home: «Ricevi un progetto»', $(app, 'btnHomeImportProject').textContent.trim() === 'Ricevi un progetto');
-  const titoliDrawer = [...app.d.querySelectorAll('.drawer-section-title')].map(x => x.textContent.trim());
+  const titoliDrawer = [...app.d.querySelectorAll('#drawerMenu .setting-label')].map(x => x.textContent.trim());
   t('Impostazioni: «Copia di tutti i progetti»', titoliDrawer.includes('Copia di tutti i progetti') && !titoliDrawer.some(x => /Backup Completo/.test(x)));
   t('⋯ del progetto: niente «Backup» né «Porta su un altro dispositivo»', !$(app, 'btnProjActBackup') && !$(app, 'btnProjActPorta') && !/Porta su un altro dispositivo/.test($(app, 'modalProjectActions').textContent));
   t('la Consegna ha «Porta sul PC» e non «Backup Strutturato»', !!$(app, 'btnOptPortaSulPc') && !$(app, 'btnOptExportJSON'));

@@ -759,7 +759,7 @@
             // Impostazioni, mai nelle pagine principali. Il tema chiaro/scuro resta un asse
             // indipendente: sceglie luminosità, questo sceglie la tonalità.
             const THEME_HUES = [
-                { id: 'morbido', label: 'Morbido', swatch: '#3557e0' },
+                { id: 'morbido', label: 'Morbido', swatch: '#34509e' },
                 { id: 'antracite', label: 'Antracite', swatch: '#11bec3' },
                 { id: 'arenaria', label: 'Arenaria', swatch: '#caae7a' },
                 { id: 'ardesia', label: 'Ardesia', swatch: '#6883a7' },
