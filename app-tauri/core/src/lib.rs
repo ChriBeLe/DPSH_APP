@@ -1,2 +1,4 @@
-//! Nucleo di DPSH in Rust. Fase 1: formato dati e migrazioni (porting di src/js/004_ e 004b_).
+//! Nucleo di DPSH in Rust: formato dati e migrazioni (Fase 1), motore di calcolo (Fase 2).
+pub mod calcolo;
+pub mod formule;
 pub mod migrazioni;
