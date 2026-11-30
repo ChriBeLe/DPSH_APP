@@ -33,6 +33,25 @@ if '--senza-rust' not in sys.argv:
     i = html.rindex('</body>')
     html = html[:i] + '<script id="ponteRust">\n' + ponte + '</script>\n' + html[i:]
 
+# Layout PC solo per la copia Tauri: la finestra con scala Windows 125-150% vale meno di 1024 px, quindi il layout PC
+# parte da 761 px (il telefono resta sotto). Poi si aggiungono gli stili e lo script della barra laterale.
+html = html.replace('(min-width: 1024px)', '(min-width: 761px)')
+# Il codice dell'app sta in una funzione sola: la Home «Recenti» ha bisogno di state, ordinaProgetti e openProject.
+ANCORA_APP = '            function renderHomeProjects() {'
+if html.count(ANCORA_APP) != 1:
+    sys.exit('ancora di renderHomeProjects non trovata esattamente una volta: il ponte desktop va aggiornato')
+html = html.replace(ANCORA_APP, '''            window.__dpshApp = { progetti: () => state.projects || {}, ordina: (ids, p, o) => ordinaProgetti(ids, p, o), apri: (id) => openProject(id, 'project') };
+''' + ANCORA_APP)
+css = open(os.path.join(R, 'desktop', 'desktop.css'), encoding='utf-8').read()
+js = open(os.path.join(R, 'desktop', 'desktop.js'), encoding='utf-8').read()
+import json
+sys.path.insert(0, os.path.join(R, 'tools'))
+from changelog import sezione
+versione = json.load(open(os.path.join(R, 'src-tauri', 'tauri.conf.json'), encoding='utf-8'))['version']
+cl = '<script>window.__DPSH_CHANGELOG = ' + json.dumps({'versione': versione, 'testo': sezione(versione)}).replace('</', '<\\/') + ';</script>\n'
+i = html.rindex('</body>')
+html = html[:i] + cl + '<style id="desktopTauri">\n' + css + '</style>\n<script id="desktopTauriJs">\n' + js + '</script>\n' + html[i:]
+
 os.makedirs(os.path.join(R, 'frontend'), exist_ok=True)
 open(os.path.join(R, 'frontend', 'index.html'), 'w', encoding='utf-8').write(html)
 print('frontend/index.html pronto' + ('' if '--senza-rust' in sys.argv else ' (con motore Rust)'))

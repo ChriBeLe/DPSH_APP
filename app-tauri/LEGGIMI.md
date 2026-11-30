@@ -23,3 +23,10 @@ Il motore Rust (Fase 2) deve dare gli stessi numeri. Se cambia il motore JS di p
 
 ## Android
 Non ancora. Serve Android SDK/NDK: da decidere con Romeo se su GitHub Actions o sul suo PC.
+
+## Aggiornamento automatico (0.2.0)
+All'avvio la app cerca `latest.json` nell'ultima release di GitHub (`plugins.updater` in `src-tauri/tauri.conf.json`). Se c'è una versione nuova mostra le note e, con un clic, scarica, installa e riavvia. Al primo avvio dopo l'aggiornamento mostra le novità (`CHANGELOG.md`, sezione della versione).
+
+Per fare una versione nuova: alza `version` in `tauri.conf.json` e `src-tauri/Cargo.toml`, scrivi la sezione `## X.Y.Z` in `CHANGELOG.md`, poi Actions → "DPSH Tauri (rilascio)" → Run workflow su `main`. Crea la release `vX.Y.Z` con installer firmati e `latest.json`.
+
+Chiave di firma: una volta sola, `cargo tauri signer generate -w dpsh.key` (senza password o con). La chiave **pubblica** va in `plugins.updater.pubkey`. Quella **privata** va nei segreti del repo: `TAURI_SIGNING_PRIVATE_KEY` (contenuto del file) e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (vuoto se senza password). Non va mai nel repo. Se la perdi, le app già installate non si aggiornano più.
