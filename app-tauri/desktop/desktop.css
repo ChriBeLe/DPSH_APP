@@ -68,3 +68,11 @@
     .omnibar { min-width: 0; }
 }
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) { .pc-lato, body { transition: none !important; } }
+
+/* Finestra di aggiornamento e novità: un solo box, dentro solo testo e bottoni */
+dialog.agg-finestra { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 32px); overflow-y: auto; width: min(460px, calc(100vw - 32px)); padding: var(--sp-6); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-card); color: var(--text-main); box-shadow: var(--shadow); }
+dialog.agg-finestra::backdrop { background: var(--overlay); }
+dialog.agg-finestra h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-sezione); }
+dialog.agg-finestra ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-testo); line-height: 1.45; }
+dialog.agg-finestra p { margin: 0; font-size: var(--fs-testo); }
+.agg-bottoni { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-4); }

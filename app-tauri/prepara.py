@@ -44,8 +44,13 @@ html = html.replace(ANCORA_APP, '''            window.__dpshApp = { progetti: ()
 ''' + ANCORA_APP)
 css = open(os.path.join(R, 'desktop', 'desktop.css'), encoding='utf-8').read()
 js = open(os.path.join(R, 'desktop', 'desktop.js'), encoding='utf-8').read()
+import json
+sys.path.insert(0, os.path.join(R, 'tools'))
+from changelog import sezione
+versione = json.load(open(os.path.join(R, 'src-tauri', 'tauri.conf.json'), encoding='utf-8'))['version']
+cl = '<script>window.__DPSH_CHANGELOG = ' + json.dumps({'versione': versione, 'testo': sezione(versione)}).replace('</', '<\\/') + ';</script>\n'
 i = html.rindex('</body>')
-html = html[:i] + '<style id="desktopTauri">\n' + css + '</style>\n<script id="desktopTauriJs">\n' + js + '</script>\n' + html[i:]
+html = html[:i] + cl + '<style id="desktopTauri">\n' + css + '</style>\n<script id="desktopTauriJs">\n' + js + '</script>\n' + html[i:]
 
 os.makedirs(os.path.join(R, 'frontend'), exist_ok=True)
 open(os.path.join(R, 'frontend', 'index.html'), 'w', encoding='utf-8').write(html)
