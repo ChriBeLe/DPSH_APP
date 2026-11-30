@@ -1,0 +1,8 @@
+[package]
+name = "dpsh-core"
+version = "0.1.0"
+edition = "2021"
+description = "DPSH: formato dati, migrazioni e (poi) motore di calcolo"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }

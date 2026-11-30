@@ -10,6 +10,8 @@ Linux: servono `libwebkit2gtk-4.1-dev libsoup-3.0-dev libgtk-3-dev librsvg2-dev 
 Con GitHub Actions: workflow "DPSH Tauri (PC)" → Run workflow; gli installer escono come artifact (Linux, Windows, macOS).
 
 ## Golden test
+`core/` = libreria Rust `dpsh-core` (Fase 1: versione dello schema e migrazioni 0→5, porting di `004_` e `004b_`). `cargo test -p dpsh-core` (da `app-tauri/`) confronta il Rust con `golden/migrazioni.json`, generato dal JS con `node app-tauri/golden/genera_migrazioni.js`.
+
 `golden/golden.json` = numeri del motore JS attuale (012 + 015) sul foglio `Template DPSH_v1.5` e sulle 4 prove di Nardò: colpi, Nspt, Rpd, strati e tutte le correlazioni per ogni autore.
     python build.py && node app-tauri/golden/genera.js --verifica
 Il motore Rust (Fase 2) deve dare gli stessi numeri. Se cambia il motore JS di proposito, rigenera con `node app-tauri/golden/genera.js`.
