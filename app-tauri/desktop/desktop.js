@@ -32,3 +32,63 @@
     window.addEventListener('resize', applica);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();
+
+/* Tema: segue il sistema, finché Romeo non lo cambia a mano (tasto sole/luna o interruttore). */
+(function () {
+    'use strict';
+    var MAN = 'dpsh.temaManuale';
+    function manuale() { try { return localStorage.getItem(MAN) === '1'; } catch (e) { return false; } }
+    function segna() { try { localStorage.setItem(MAN, '1'); } catch (e) {} }
+    function sistemaScuro() { return !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); }
+    function applica() {
+        var chk = document.getElementById('chkDarkMode');
+        if (manuale() || !chk || chk.checked === sistemaScuro()) return;
+        chk.checked = sistemaScuro();
+        chk.dispatchEvent(new Event('change'));
+    }
+    function avvia() {
+        var chk = document.getElementById('chkDarkMode'), tasto = document.getElementById('btnThemeToggle');
+        if (chk) chk.addEventListener('change', function (e) { if (e.isTrusted) segna(); });
+        if (tasto) tasto.addEventListener('click', segna);
+        setTimeout(applica, 400);
+        if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', applica);
+    }
+    if (document.readyState === 'complete') avvia(); else window.addEventListener('load', avvia);
+})();
+
+/* Home: una riga con gli ultimi 3 progetti modificati, sopra l'elenco completo. */
+(function () {
+    'use strict';
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function disegna() {
+        var cont = document.getElementById('homeProjectsContainer'), home = document.getElementById('viewHome');
+        var app = window.__dpshApp;
+        if (!cont || !home || !app) return;
+        var riga = document.getElementById('homeRecenti');
+        var progetti = app.progetti();
+        var ids = Object.keys(progetti);
+        if (ids.length < 2) { if (riga) riga.hidden = true; return; }
+        if (!riga) {
+            riga = document.createElement('div'); riga.id = 'homeRecenti'; riga.className = 'home-recenti';
+            riga.addEventListener('click', function (e) {
+                var b = e.target.closest('button[data-id]');
+                if (b && window.__dpshApp) window.__dpshApp.apri(b.getAttribute('data-id'));
+            });
+            cont.parentNode.insertBefore(riga, cont);
+        }
+        var top = app.ordina(ids, progetti, 'modifica').slice(0, 3);
+        var html = '<h2 class="home-recenti-titolo">Recenti</h2>' + top.map(function (id) {
+            var p = progetti[id] || {};
+            return '<button type="button" data-id="' + esc(id) + '"><strong>' + esc(p.name || 'Progetto') + '</strong><span>' + esc(p.comune || '') + '</span></button>';
+        }).join('');
+        if (riga.innerHTML !== html) riga.innerHTML = html;
+        riga.hidden = false;
+    }
+    function avvia() {
+        var cont = document.getElementById('homeProjectsContainer');
+        if (!cont) return;
+        new MutationObserver(disegna).observe(cont, { childList: true });
+        disegna();
+    }
+    if (document.readyState === 'complete') avvia(); else window.addEventListener('load', avvia);
+})();

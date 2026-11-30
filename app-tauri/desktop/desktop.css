@@ -32,6 +32,25 @@
     #cardIntegratedRegister .logs-table-wrapper { background: transparent; border: none; border-radius: 0; box-shadow: none; }
     #cardIntegratedRegister .logs-table-wrapper { border-top: 1px solid var(--border); }
 
+    /* Icone più piccole e a tratto sottile */
+    .ico { stroke-width: 1.6; }
+    .bt-icona .ico, .chiudi-x .ico { width: 16px; height: 16px; }
+    .bt .ico, .pc-lato .ico { width: 16px; height: 16px; }
+
+    /* Home: riga «Recenti», senza bordi né fondo: testo su una linea, separata da una riga sottile */
+    .home-recenti { grid-column: 1 / -1; grid-row: 2;
+        }
+    #viewHome #homePromemoriaBackup { grid-row: 3; }
+    #viewHome #homeOrdineProgetti, #viewHome #homeVistaProgetti { grid-row: 4; }
+    #viewHome #homeProjectsContainer, #viewHome #homeMappaProgetti, #viewHome #homeMappaNota { grid-row: 5; }
+    .home-recenti { display: flex; align-items: baseline; gap: var(--sp-4); flex-wrap: wrap; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
+    .home-recenti[hidden] { display: none; }
+    .home-recenti-titolo { margin: 0; font-size: var(--fs-didascalia); font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); }
+    .home-recenti button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 280px; padding: 4px 8px; border: none; border-radius: var(--radius-sm); background: none; font: inherit; color: var(--text-main); text-align: left; cursor: pointer; }
+    .home-recenti button:hover { background: var(--bg-card-hover); }
+    .home-recenti strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-testo); }
+    .home-recenti span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-didascalia); color: var(--text-muted); }
+
     /* Barra laterale chiudibile */
     .pc-lato { transition: transform var(--mov-medio) var(--ease-inloco); }
     body { transition: padding-left var(--mov-medio) var(--ease-inloco); }
