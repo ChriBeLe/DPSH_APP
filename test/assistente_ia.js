@@ -64,11 +64,16 @@ const t = (n, c) => { if (c) { ok++; console.log('  ok  ' + n); } else { ko++; c
   const sg = JSON.parse(app.E(`JSON.stringify({ a: aiStrumentiPer([{ r: 'u', t: 'cambia il colore del tema' }]).map(x => x.n), b: aiStrumentiPer([{ r: 'u', t: 'ok fallo' }]).length, tot: AI_STRUMENTI.length, c: aiStrumentiPer([{ r: 'u', t: 'cambia gli strati' }]).map(x => x.n) })`));
   t('strumenti: invio ridotto se il tema è chiaro, tutti se non lo è', sg.a.length < sg.tot && sg.a.includes('imposta_preferenza') && !sg.a.includes('elimina_strato') && sg.b === sg.tot && sg.c.includes('modifica_strato') && sg.c.includes('leggi_schermata'));
   const conf = $('aiPannello').querySelector('.ai-conferma');
+  t('la conferma sta sopra il campo, non nella chat', !!conf && !!conf.closest('.ai-conf') && !conf.closest('.ai-chat'));
+  t('strumenti: carica_strumenti aggiunge il gruppo chiesto', JSON.parse(app.E(`JSON.stringify(aiStrumentiPer([{ r: 'u', t: 'cambia gli strati' }, { r: 'a', t: '', calls: [{ id: 'x', n: 'carica_strumenti', a: { gruppi: ['google'] } }] }]).map(x => x.n))`)).includes('sincronizza_ora'));
   t('la creazione chiede conferma', !!conf && !app.E('Object.values(state.projects).some(p=>p.comune==="Bari")'));
   clic(conf.querySelector('.si'));
   await attesa(300);
   t('dopo la conferma il progetto esiste', app.E('Object.values(state.projects).some(p=>p.comune==="Bari")'));
   t('risposta finale mostrata', $('aiPannello').textContent.includes('Fatto.'));
+  { const log = $('aiPannello').querySelector('.ai-chat .ai-log.chiuso'), ia = [...$('aiPannello').querySelectorAll('.ai-chat .ai-msg.ia')].pop();
+    t('a fine lavoro i passi si chiudono in una riga sopra la risposta', !!log && /passi? fatt/.test(log.textContent) && !!ia && !!(log.compareDocumentPosition(ia) & 4));
+    t('i passi restano nella chat salvata', app.E('JSON.stringify(aiChatAtt.vista)').includes('"passi"')); }
   const mod = [...$('aiPannello').querySelectorAll('.ai-msg.utente .ai-az button')].find(b => b.textContent.includes('Modifica'));
   const nUtPrima = $('aiPannello').querySelectorAll('.ai-msg.utente').length;
   if (mod) clic(mod);

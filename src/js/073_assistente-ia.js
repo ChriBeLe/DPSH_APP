@@ -659,11 +659,14 @@
                   ds: () => 'Sincronizzare ora i progetti con Drive', run: async () => { const r = await sincronizza({ auto: false }); return { ok: r.ok, esito: r.esito }; } },
                 { n: 'controlla_aggiornamenti_app', d: 'Controlla se è uscita una versione nuova dell\'app (versione web). Se c\'è, mostra all\'utente l\'avviso con il tasto Ricarica. Dice anche la versione in uso.', p: {}, run: async () => Object.assign({ versione_app: APP_VERSIONE }, await controllaAggiornamentiApp()) }
             ];
-            const aiMsgSistema = () => 'Sei l\'assistente integrato in DPSH, un\'app per prove penetrometriche dinamiche (DPSH) in cantiere. Rispondi sempre in italiano, in modo breve e concreto. ' +
-                'REGOLA PRINCIPALE: se l\'utente chiede di fare qualcosa, LA FAI TU con gli strumenti. Non dirgli mai di premere, cliccare, aprire un menu, andare su una schermata o compilare un campo: fallo tu e poi riassumi in una frase cosa hai fatto. Chiedi all\'utente solo i dati che mancano davvero. ' +
-                'Usa gli strumenti per leggere i dati reali: non inventare mai numeri, profondità o colpi. Profondità in metri, colpi per intervallo di avanzamento. ' +
-                'Sii veloce: raggruppa il lavoro. Più azioni indipendenti vanno chiamate insieme nello stesso passaggio; gli intervalli con aggiungi_intervalli in una sola chiamata; tutta la stratigrafia con crea_stratigrafia in una sola chiamata. Non fare un passaggio per ogni piccolo dato. Per le modifiche chiama lo strumento giusto: l\'app chiede la conferma all\'utente, non chiederla tu a parole. Puoi eliminare solo intervalli e strati, solo su richiesta esplicita, e l\'app chiede due conferme; prove e progetti non si eliminano da qui: spiega che serve farlo a mano scrivendo CANCELLA. Per i parametri avanzati leggi prima gli strati (leggi_strati) e usa gli indici che ti dà. ' +
-                'Se non c\'è uno strumento diretto per l\'azione: prima prova elenco_comandi/esegui_comando o vai_a; altrimenti usa leggi_schermata, poi clicca e compila_campo, e rileggi la schermata dopo ogni azione (e dopo ogni apertura di finestra) finché il lavoro non è finito. ' +
+            // Istruzioni all'IA (riscritte il 06/12/2026): tono da collega tecnico, numeri veri, un solo passo proposto.
+            const aiMsgSistema = () => 'Sei l\'assistente integrato in DPSH, un\'app per prove penetrometriche dinamiche (DPSH) in cantiere. Parli con un tecnico (geologo o ingegnere) che lavora sul campo. Rispondi sempre in italiano. ' +
+                'COME SCRIVI: frasi brevi e parole semplici, come un collega esperto. Niente saluti, niente frasi di cortesia, niente ripetere la domanda, niente premesse. Vai subito al risultato. Dai sempre i numeri veri con l\'unità (metri, colpi per intervallo, gradi) e nomina progetto e prova. Più valori: elenco puntato. Se nei dati vedi qualcosa di utile (un dato che manca, un salto di colpi, un valore strano) dillo in una frase e proponi UN solo passo successivo, come domanda breve. ' +
+                'REGOLA PRINCIPALE: se l\'utente chiede di fare qualcosa, LA FAI TU con gli strumenti. Non dirgli mai di premere, cliccare, aprire un menu, andare su una schermata o compilare un campo: fallo tu e poi dici in una frase cosa hai fatto, con i valori. Chiedi all\'utente solo i dati che mancano davvero. ' +
+                'Usa gli strumenti per leggere i dati reali: non inventare mai numeri, profondità o colpi. Non cambiare né rifare il calcolo DPSH dell\'app: usa i valori che l\'app ti dà. ' +
+                'Sii veloce: raggruppa il lavoro. Più azioni indipendenti vanno chiamate insieme nello stesso passaggio; gli intervalli con aggiungi_intervalli in una sola chiamata; tutta la stratigrafia con crea_stratigrafia in una sola chiamata. Non fare un passaggio per ogni piccolo dato. ' +
+                'Per le modifiche chiama lo strumento giusto: l\'app chiede la conferma all\'utente, non chiederla tu a parole. Puoi eliminare solo intervalli, strati e tavole, solo su richiesta esplicita, e l\'app chiede due conferme; prove e progetti non si eliminano da qui: spiega che serve farlo a mano scrivendo CANCELLA. Per i parametri avanzati leggi prima gli strati (leggi_strati) e usa gli indici che ti dà. ' +
+                'Se ti manca lo strumento giusto, chiama carica_strumenti con il gruppo adatto. Se non esiste uno strumento diretto: prova elenco_comandi/esegui_comando o vai_a; altrimenti usa leggi_schermata, poi clicca e compila_campo, e rileggi la schermata dopo ogni azione (e dopo ogni apertura di finestra) finché il lavoro non è finito. ' +
                 'Le chiavi API e le frasi segrete non le vedi mai e non le chiedi: per salvarle o recuperarle usa gli strumenti dedicati, la frase la scrive l\'utente nella finestra. ' +
                 'Se uno strumento dà errore, riprova in un altro modo prima di arrenderti; solo se non è possibile dillo e proponi un\'alternativa. Stato attuale: ' + JSON.stringify(AI_STRUMENTI[0].run());
 
@@ -672,23 +675,29 @@
             // (o se sono già stati usati). Se nessun gruppo combacia, si inviano tutti. Meno byte = meno limiti e timeout.
             const AI_CORE = ['stato_app', 'elenco_progetti', 'leggi_progetto', 'leggi_prova', 'elenco_comandi', 'avvisi_dati', 'riepilogo_giornata', 'vai_a', 'esegui_comando', 'leggi_schermata', 'clicca', 'compila_campo'];
             const AI_GRUPPI = [
-                { re: /dtm|lidar|copernicus|opentopo|terrarium|quote del terreno|fonte|fonti|esagera|scala|righello|inquadr|mini-?vista|3d/i, t: ['fonti_dtm', 'leggi_dtm_progetto', 'carica_dtm_da_fonte', 'togli_dtm', 'imposta_dtm_opzioni', 'scala_vista3d'] },
-                { re: /isoips|curve di livello|ombreggi|rilievo|hillshade|mappa 2d|mappa del progetto|dtm/i, t: ['leggi_isoipse_ombreggiatura', 'imposta_isoipse_ombreggiatura'] },
-                { re: /strat|parametr|litolog|terren|coesion|angolo|peso|nspt|argill|sabbi|ghiai/i, t: ['crea_stratigrafia', 'leggi_strati', 'scegli_parametro_avanzato', 'autocompila_parametri', 'modifica_strato', 'aggiungi_strato', 'sposta_strato', 'assegna_strato', 'elimina_strato'] },
-                { re: /colp|interval|profond|falda|gps|coordinat|dati della prova|metri/i, t: ['aggiungi_intervalli', 'modifica_intervallo', 'elimina_intervalli', 'imposta_falda', 'imposta_gps', 'modifica_dati_prova'] },
-                { re: /strument|maglio|massa|asta|punta|prefer|impostazion|tema|font|unit/i, t: ['leggi_strumento_e_preferenze', 'modifica_strumento', 'imposta_preferenza'] },
-                { re: /sito vecchio|vecchia versione|vecchio sito|importa.*(dati|prove)|aggiornament|versione|ricarica|netlify/i, t: ['importa_dati_sito_vecchio', 'controlla_aggiornamenti_app'] },
-                { re: /google|drive|sincroniz|chiav|account|cloud|accedi|login|esci/i, t: ['accedi_google', 'esci_google', 'stato_sincronizzazione', 'sincronizza_ora', 'salva_chiavi_su_drive', 'recupera_chiavi_da_drive'] },
-                { re: /bussola|orienta|nord/i, t: ['bussola_telefono'] },
-                { re: /\bqr\b|codic[ei] qr|inquadr|passa.*(telefono|pc)|trasferi/i, t: ['qr_progetto'] },
-                { re: /anteprim|miniatur|griglia|elenco|vista|home|scheda|mappa dei progetti/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto'] },
-                { re: /gis|qgis|geopackage|gpkg|kml|kmz|google earth|esport/i, t: ['elenco_livelli_gis', 'esporta_gis'] },
-                { re: /progett|nota|note|comune|committente|cre[ao]|nuov/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto', 'crea_progetto', 'crea_prova', 'modifica_progetto', 'leggi_note_progetto', 'aggiungi_nota_progetto'] }
+                { id: 'dtm', d: 'quote del terreno (DTM) e vista 3D', re: /dtm|lidar|copernicus|opentopo|terrarium|quote del terreno|fonte|fonti|esagera|scala|righello|inquadr|mini-?vista|3d/i, t: ['fonti_dtm', 'leggi_dtm_progetto', 'carica_dtm_da_fonte', 'togli_dtm', 'imposta_dtm_opzioni', 'scala_vista3d'] },
+                { id: 'mappa', d: 'curve di livello e ombreggiatura della mappa 2D', re: /isoips|curve di livello|ombreggi|rilievo|hillshade|mappa 2d|mappa del progetto|dtm/i, t: ['leggi_isoipse_ombreggiatura', 'imposta_isoipse_ombreggiatura'] },
+                { id: 'strati', d: 'strati e parametri geotecnici', re: /strat|parametr|litolog|terren|coesion|angolo|peso|nspt|argill|sabbi|ghiai/i, t: ['crea_stratigrafia', 'leggi_strati', 'scegli_parametro_avanzato', 'autocompila_parametri', 'modifica_strato', 'aggiungi_strato', 'sposta_strato', 'assegna_strato', 'elimina_strato'] },
+                { id: 'prova', d: 'intervalli, colpi, falda, GPS e dati della prova', re: /colp|interval|profond|falda|gps|coordinat|dati della prova|metri/i, t: ['aggiungi_intervalli', 'modifica_intervallo', 'elimina_intervalli', 'imposta_falda', 'imposta_gps', 'modifica_dati_prova'] },
+                { id: 'strumento', d: 'penetrometro e preferenze dell\'app', re: /strument|maglio|massa|asta|punta|prefer|impostazion|tema|font|unit/i, t: ['leggi_strumento_e_preferenze', 'modifica_strumento', 'imposta_preferenza'] },
+                { id: 'versioni', d: 'aggiornamenti e dati del vecchio sito', re: /sito vecchio|vecchia versione|vecchio sito|importa.*(dati|prove)|aggiornament|versione|ricarica|netlify/i, t: ['importa_dati_sito_vecchio', 'controlla_aggiornamenti_app'] },
+                { id: 'google', d: 'account Google, Drive e sincronizzazione', re: /google|drive|sincroniz|chiav|account|cloud|accedi|login|esci/i, t: ['accedi_google', 'esci_google', 'stato_sincronizzazione', 'sincronizza_ora', 'salva_chiavi_su_drive', 'recupera_chiavi_da_drive'] },
+                { id: 'bussola', d: 'bussola del telefono', re: /bussola|orienta|nord/i, t: ['bussola_telefono'] },
+                { id: 'qr', d: 'passaggio di un progetto con codici QR', re: /\bqr\b|codic[ei] qr|inquadr|passa.*(telefono|pc)|trasferi/i, t: ['qr_progetto'] },
+                { id: 'home', d: 'Home: viste, anteprime e scheda progetto', re: /anteprim|miniatur|griglia|elenco|vista|home|scheda|mappa dei progetti/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto'] },
+                { id: 'gis', d: 'esportazione GIS (GeoPackage, KML)', re: /gis|qgis|geopackage|gpkg|kml|kmz|google earth|esport/i, t: ['elenco_livelli_gis', 'esporta_gis'] },
+                { id: 'progetti', d: 'progetti, prove nuove e note', re: /progett|nota|note|comune|committente|cre[ao]|nuov/i, t: ['vista_home', 'anteprime_progetti', 'scheda_progetto', 'crea_progetto', 'crea_prova', 'modifica_progetto', 'leggi_note_progetto', 'aggiungi_nota_progetto'] }
             ];
+            // L'IA può chiedere da sola un gruppo di strumenti che non le è arrivato (le parole chiave non bastano sempre).
+            AI_STRUMENTI.push({ n: 'carica_strumenti', d: 'Ti dà gli strumenti di uno o più gruppi che ora non hai. Usalo quando ti manca lo strumento giusto, prima di usare clicca o compila_campo. Gruppi: ' + AI_GRUPPI.map(g => g.id + ' (' + g.d + ')').join('; ') + '.',
+                p: { gruppi: { type: 'array', items: { type: 'string', enum: AI_GRUPPI.map(g => g.id) } } }, req: ['gruppi'],
+                run: a => { const gr = AI_GRUPPI.filter(g => (a.gruppi || []).includes(g.id)); if (!gr.length) throw new Error('Gruppo sconosciuto. Gruppi: ' + AI_GRUPPI.map(g => g.id).join(', ')); return { ok: true, strumenti: [].concat(...gr.map(g => g.t)) }; } });
+            AI_CORE.push('carica_strumenti');
             function aiStrumentiPer(crono) {
                 const utenti = crono.filter(m => m.r === 'u').slice(-3).map(m => m.t || '').join(' ');
-                const usati = new Set(); crono.forEach(m => { (m.calls || []).forEach(k => usati.add(k.n)); });
-                const gr = AI_GRUPPI.filter(g => g.re.test(utenti) || g.t.some(n => usati.has(n)));
+                const usati = new Set(), chiesti = new Set();
+                crono.forEach(m => { (m.calls || []).forEach(k => { usati.add(k.n); if (k.n === 'carica_strumenti') ((k.a || {}).gruppi || []).forEach(g => chiesti.add(g)); }); });
+                const gr = AI_GRUPPI.filter(g => g.re.test(utenti) || chiesti.has(g.id) || g.t.some(n => usati.has(n)));
                 if (!gr.length) return AI_STRUMENTI;
                 const ok = new Set(AI_CORE); gr.forEach(g => g.t.forEach(n => ok.add(n)));
                 return AI_STRUMENTI.filter(x => ok.has(x.n));
@@ -906,31 +915,38 @@
             const aiBolla = aiEl('button', null); aiBolla.id = 'aiBolla'; aiBolla.type = 'button'; aiBolla.setAttribute('aria-label', 'Assistente IA');
             aiBolla.innerHTML = '<svg class="ico"><use href="#i-sparkles"/></svg>';
             const aiPannello = aiEl('div'); aiPannello.id = 'aiPannello'; aiPannello.setAttribute('role', 'dialog'); aiPannello.setAttribute('aria-label', 'Assistente IA');
-            const aiTesta = aiEl('div', 'ai-testa'); aiTesta.append(aiEl('span', null, 'Assistente IA'), aiEl('span', 'ai-spazio'));
+            // Una sola riga in alto: titolo e, sotto, progetto e prova aperti. Provider e modello stanno sotto il campo di testo.
+            const aiTesta = aiEl('div', 'ai-testa'), aiTit = aiEl('div', 'ai-tit'), aiChip = aiEl('small', 'ai-chip-prog');
+            aiTit.append(aiEl('b', null, 'Assistente'), aiChip); aiTesta.append(aiTit);
             const aiBtnCron = aiEl('button', 'ai-ib'), aiBtnNuova = aiEl('button', 'ai-ib'), aiBtnChiudi = aiEl('button', 'ai-ib');
             [[aiBtnCron, 'i-list', 'Cronologia delle chat'], [aiBtnNuova, 'i-plus', 'Nuova chat'], [aiBtnChiudi, 'i-x', 'Chiudi']].forEach(([b, ic, et]) => { b.type = 'button'; b.setAttribute('aria-label', et); b.title = et; b.innerHTML = '<svg class="ico"><use href="#' + ic + '"/></svg>'; });
             aiTesta.append(aiBtnCron, aiBtnNuova, aiBtnChiudi);
-            const aiSub = aiEl('div', 'ai-sub'), aiChip = aiEl('div', 'ai-chip-prog');
             const aiSelProv = aiEl('select'), aiSelMod = aiEl('select'); aiSelProv.setAttribute('aria-label', 'Provider'); aiSelMod.setAttribute('aria-label', 'Modello');
-            const aiRigaSel = aiEl('div', 'ai-sel'); aiRigaSel.append(aiSelProv, aiSelMod);
-            aiSub.append(aiChip, aiRigaSel);
+            const aiRigaSel = aiEl('div', 'ai-modello'); aiRigaSel.append(aiSelProv, aiSelMod);
             const aiElencoCron = aiEl('div', 'ai-cron'); // elenco delle chat del progetto, sopra la chat
             const aiChat = aiEl('div', 'ai-chat'); aiChat.setAttribute('aria-live', 'polite');
             const aiPiedi = aiEl('div', 'ai-piedi');
             const aiCampo = aiEl('textarea'); aiCampo.placeholder = 'Chiedi o ordina qualcosa…'; aiCampo.rows = 1;
-            const aiInvia = aiEl('button', 'ai-invia', 'Invia');
-            const aiClip = aiEl('button', 'ai-clip'); aiClip.type = 'button'; aiClip.setAttribute('aria-label', 'Allega un\'immagine o un file di testo'); aiClip.title = 'Allega'; aiClip.innerHTML = '<svg class="ico"><use href="#i-upload"/></svg>';
+            const aiInvia = aiEl('button', 'ai-invia'); aiInvia.type = 'button';
+            const aiInviaModo = stop => { aiInvia.classList.toggle('stop', stop); aiInvia.setAttribute('aria-label', stop ? 'Ferma' : 'Invia'); aiInvia.title = stop ? 'Ferma' : 'Invia'; aiInvia.innerHTML = '<svg class="ico"><use href="#' + (stop ? 'i-stop' : 'i-arrow-up') + '"/></svg>'; };
+            aiInviaModo(false);
+            const aiClip = aiEl('button', 'ai-clip'); aiClip.type = 'button'; aiClip.setAttribute('aria-label', 'Allega un\'immagine o un file di testo'); aiClip.title = 'Allega'; aiClip.innerHTML = '<svg class="ico"><use href="#i-paperclip"/></svg>';
             const aiFile = aiEl('input'); aiFile.type = 'file'; aiFile.multiple = true; aiFile.hidden = true; aiFile.accept = 'image/*,.txt,.csv,.tsv,.json,.md,.xml,.kml,.gpx,.log';
             const aiAllRiga = aiEl('div', 'ai-allegati'); aiAllRiga.hidden = true;
             const aiGiu = aiEl('button', 'ai-giu'); aiGiu.type = 'button'; aiGiu.setAttribute('aria-label', 'Vai in fondo'); aiGiu.innerHTML = '<svg class="ico"><use href="#i-chevron-down"/></svg>';
-            aiPiedi.append(aiClip, aiCampo, aiInvia, aiFile);
-            aiPannello.append(aiTesta, aiSub, aiElencoCron, aiChat, aiGiu, aiAllRiga, aiPiedi);
+            // conferma delle modifiche: un blocco fermo sopra il campo di testo, non un messaggio nella chat
+            const aiConfZona = aiEl('div', 'ai-conf'); aiConfZona.hidden = true; aiConfZona.setAttribute('role', 'group'); aiConfZona.setAttribute('aria-label', 'Da confermare');
+            const aiCampoRiga = aiEl('div', 'ai-campo'); aiCampoRiga.append(aiClip, aiCampo, aiInvia);
+            aiPiedi.append(aiCampoRiga, aiRigaSel, aiFile);
+            aiPannello.append(aiTesta, aiElencoCron, aiChat, aiGiu, aiConfZona, aiAllRiga, aiPiedi);
+            const aiInviaPronto = () => aiCampoRiga.classList.toggle('vuoto', !aiCampo.value.trim() && !aiAllegati.length);
             aiChat.addEventListener('scroll', () => aiGiu.classList.toggle('vis', !aiVicino()));
             aiGiu.onclick = () => { aiChat.scrollTo ? aiChat.scrollTo({ top: aiChat.scrollHeight, behavior: 'smooth' }) : (aiChat.scrollTop = aiChat.scrollHeight); };
             // allegati: immagini (rimpicciolite a 1280 px) e file di testo (fino a 60 000 caratteri), max 4 per messaggio
             let aiAllegati = [];
             function aiDisegnaAllegati() {
                 aiAllRiga.textContent = ''; aiAllRiga.hidden = !aiAllegati.length;
+                aiInviaPronto();
                 aiAllegati.forEach((a, i) => {
                     const c = aiEl('div', 'ai-all');
                     if (a.anteprima) { const im = aiEl('img'); im.src = a.anteprima; im.alt = ''; c.appendChild(im); } else c.appendChild(aiEl('span', 'ai-all-ico', 'TXT'));
@@ -978,7 +994,7 @@
             function aiSalvaChat() {
                 if (!aiChatAtt || !aiChatAtt.crono.some(m => m.r === 'u')) return;
                 // chat nata senza progetto che ne crea uno: da qui in poi appartiene a quel progetto
-                if (aiChatAtt.pid === '_' && state.currentProjectId) { aiArchivio._ = (aiArchivio._ || []).filter(c => c.id !== aiChatAtt.id); aiChatAtt.pid = state.currentProjectId; aiChip.textContent = 'Progetto: ' + aiNomeProg(aiChatAtt.pid); }
+                if (aiChatAtt.pid === '_' && state.currentProjectId) { aiArchivio._ = (aiArchivio._ || []).filter(c => c.id !== aiChatAtt.id); aiChatAtt.pid = state.currentProjectId; aiScriviChip(); }
                 aiChatAtt.crono = aiCrono; aiChatAtt.vista = aiChatAtt.vista.slice(-AI_MAX_RIGHE);
                 if (!aiChatAtt.titolo) aiChatAtt.titolo = (aiCrono.find(m => m.r === 'u') || {}).t.slice(0, 48);
                 const lista = aiArchivio[aiChatAtt.pid] = (aiArchivio[aiChatAtt.pid] || []).filter(c => c.id !== aiChatAtt.id);
@@ -987,7 +1003,7 @@
             }
 
             const aiVicino = () => aiChat.scrollHeight - aiChat.scrollTop - aiChat.clientHeight < 120;
-            // sotto ogni messaggio: Copia (sempre), Modifica (le tue domande), «Mostra tutto» se è lungo
+            // sotto ogni messaggio: Copia (sempre) e Modifica (le tue domande). I testi lunghi restano interi.
             function aiCopiaTesto(t) {
                 if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
                 return new Promise((ok, ko) => { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(x); x.select(); try { document.execCommand('copy') ? ok() : ko(); } catch (e) { ko(e); } x.remove(); });
@@ -1003,19 +1019,13 @@
                 m.remove(); aiDisegnaAllegati(); aiCampo.dispatchEvent(new Event('input')); aiCampo.focus(); aiSalvaChat();
             }
             function aiRifinisci(m, testo, cls, ci) {
-                m.querySelectorAll('.ai-az, .ai-espandi').forEach(x => x.remove());
+                m.querySelectorAll('.ai-az').forEach(x => x.remove());
                 if (cls !== 'ia' && cls !== 'utente') return;
                 const az = aiEl('div', 'ai-az');
                 const bt = (et, ic, fn) => { const b = aiEl('button'); b.type = 'button'; b.innerHTML = '<svg class="ico"><use href="#' + ic + '"/></svg>'; b.appendChild(document.createTextNode(et)); b.onclick = fn; az.appendChild(b); };
                 bt('Copia', 'i-copy', async ev => { ev.stopPropagation(); const b = ev.currentTarget; try { await aiCopiaTesto(testo); b.lastChild.textContent = 'Copiato ✓'; } catch (er) { b.lastChild.textContent = 'Non riesco'; } setTimeout(() => { b.lastChild.textContent = 'Copia'; }, 1400); });
                 if (cls === 'utente' && ci != null) bt('Modifica', 'i-edit', () => aiModifica(m, ci));
                 m.appendChild(az);
-                if (testo && testo.length > 900) {
-                    m.classList.add('lungo', 'chiuso');
-                    const t = aiEl('button', 'ai-espandi', 'Mostra tutto'); t.type = 'button';
-                    t.onclick = () => { const c = m.classList.toggle('chiuso'); t.textContent = c ? 'Mostra tutto' : 'Riduci'; };
-                    m.appendChild(t);
-                }
             }
             function aiMsg(cls, testo, salva) {
                 const m = aiEl('div', 'ai-msg ' + cls, cls === 'ia' ? null : testo); if (cls === 'ia') m.appendChild(aiFormatta(testo)); const vic = aiVicino(); aiChat.appendChild(m); aiRifinisci(m, testo, cls, cls === 'utente' ? aiCrono.length - 1 : null); if (vic || cls === 'utente') aiChat.scrollTop = aiChat.scrollHeight;
@@ -1025,13 +1035,39 @@
             function aiMostraChat(c) {
                 aiChatAtt = c; aiCrono = c.crono;
                 aiChat.textContent = '';
-                c.vista.forEach(([cls, t, ci]) => { const m = aiEl('div', 'ai-msg ' + cls, cls === 'ia' ? null : t); if (cls === 'ia') m.appendChild(aiFormatta(t)); aiChat.appendChild(m); aiRifinisci(m, t, cls, ci); });
-                if (!c.vista.length) aiChat.appendChild(aiEl('div', 'ai-msg info', 'Posso leggere i dati di questo progetto, aprire schermate e, con la tua conferma, modificare prove, strati e parametri.'));
+                c.vista.forEach(([cls, t, ci]) => {
+                    if (cls === 'passi') { aiChat.appendChild(aiLogChiuso(Array.isArray(t) ? t : [])); return; }
+                    const m = aiEl('div', 'ai-msg ' + cls, cls === 'ia' ? null : t); if (cls === 'ia') m.appendChild(aiFormatta(t)); aiChat.appendChild(m); aiRifinisci(m, t, cls, ci);
+                });
+                if (!c.vista.length) aiDisegnaVuota();
                 aiChat.scrollTop = aiChat.scrollHeight; aiElencoCron.classList.remove('aperto');
             }
             function aiSaluto() { aiMostraChat(aiNuovaChat(aiPidAtt())); }
+            // Passi di una risposta: righe sottili con una linea a sinistra. Finito il lavoro si chiudono in
+            // «✓ N passi fatti», che si riapre con un tocco. r = [{t: testo, s: 'ok'|'no'|'cambio'}]
+            function aiLogRighe(el, r) { el.textContent = ''; r.forEach(x => el.appendChild(aiEl('div', 'ai-log-riga ' + (x.s || ''), x.t))); }
+            function aiLogChiuso(r) {
+                const log = aiEl('div', 'ai-log chiuso'), righe = aiEl('div', 'ai-log-righe'), no = r.filter(x => x.s === 'no').length, n = r.filter(x => x.s !== 'cambio').length;
+                const b = aiEl('button', 'ai-log-riass', (no ? n + (n === 1 ? ' passo, ' : ' passi, ') + no + ' non riuscit' + (no === 1 ? 'o' : 'i') : '✓ ' + n + (n === 1 ? ' passo fatto' : ' passi fatti')));
+                b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+                b.onclick = () => { const ch = log.classList.toggle('chiuso'); b.setAttribute('aria-expanded', String(!ch)); };
+                aiLogRighe(righe, r); log.append(b, righe); return log;
+            }
+            // Chat vuota: una domanda e fino a tre proposte legate alla schermata aperta, come righe semplici.
+            function aiDisegnaVuota() {
+                let sug = []; try { sug = aiSuggerimenti(aiContesto()); } catch (e) { sug = []; }
+                const v = aiEl('div', 'ai-vuota');
+                v.append(aiEl('div', 'ai-vuota-q', 'Cosa faccio?'), aiEl('p', null, 'Leggo i dati, apro le schermate e modifico prove e strati. Ogni modifica la confermi tu.'));
+                sug.forEach(x => { const b = aiEl('button', 'ai-prop ai-sug'); b.type = 'button'; b.append(aiEl('span', null, x.testo)); if (x.sotto) b.append(aiEl('small', null, x.sotto)); b.onclick = () => aiSuggEsegui(x); v.appendChild(b); });
+                aiChat.textContent = ''; aiChat.appendChild(v);
+            }
+            function aiScriviChip() {
+                const pid = aiChatAtt ? aiChatAtt.pid : aiPidAtt(); let t = aiNomeProg(pid);
+                if (pid === state.currentProjectId && (state.uiState || {}).currentView === 'field' && state.currentSurveyId) { const n = (state.header || {}).provaNr; t += ' · prova ' + (n != null && n !== '' ? n : ''); }
+                aiChip.textContent = t.replace(/ · prova $/, ' · prova aperta');
+            }
             function aiAggiornaTesta() {
-                aiChip.textContent = 'Progetto: ' + aiNomeProg(aiChatAtt ? aiChatAtt.pid : aiPidAtt());
+                aiScriviChip();
                 const pronti = aiProntiInOrdine();
                 aiSelProv.textContent = '';
                 pronti.forEach(id => { const o = aiEl('option', null, aiDef(id).nome); o.value = id; aiSelProv.appendChild(o); });
@@ -1067,15 +1103,28 @@
                 aiElencoCron.classList.add('aperto');
             }
             aiBtnCron.onclick = () => { if (aiElencoCron.classList.contains('aperto')) aiElencoCron.classList.remove('aperto'); else aiMostraCronologia(); };
-            function aiConferma(testo, pericolo) {
-                aiStatoFn('Aspetto la tua conferma…');
+            // Una sola conferma per volta, ferma sopra il campo di testo. voci = una frase o un elenco di frasi.
+            // pericolo = eliminazione: titolo «Ultima conferma», tasto rosso, nessuna casella «non chiedere più».
+            let aiConfFine = null;
+            function aiConferma(voci, pericolo) {
+                if (!Array.isArray(voci)) voci = [voci];
+                aiStatoFn('Aspetto la tua conferma');
+                if (aiConfFine) aiConfFine(false);
                 return new Promise(res => {
-                    const testoM = pericolo ? 'ATTENZIONE, ultima conferma: ' + testo : 'L\'assistente vuole: ' + testo;
-                    const m = aiMsg(pericolo ? 'errore' : 'azione', pericolo ? 'ATTENZIONE, ultima conferma: ' + testo + '. L\'app fa prima una copia automatica, ma l\'azione non si annulla da qui.' : 'L\'assistente vuole: ' + testo, false);
-                    const riga = aiEl('div', 'ai-conferma'), si = aiEl('button', 'si', 'Conferma'), no = aiEl('button', null, 'Annulla');
-                    const sempre = aiEl('button', null, 'Sempre in questa chat'); sempre.title = 'Da ora le modifiche normali in questa chat non chiedono conferma. Le eliminazioni la chiedono sempre.'; if (pericolo) riga.append(no, si); else riga.append(no, sempre, si); m.appendChild(riga);
-                    const fine = v => { riga.remove(); m.appendChild(aiEl('div', null, v ? '✓ Confermato' : '✕ Annullato')); if (aiChatAtt) { aiChatAtt.vista.push([pericolo ? 'errore' : 'azione', testoM + (v ? ' — ✓ Confermato' : ' — ✕ Annullato')]); aiSalvaChat(); } res(v); };
-                    si.onclick = () => fine(true); no.onclick = () => fine(false); sempre.onclick = () => { if (aiChatAtt) { aiChatAtt.auto = true; aiSalvaChat(); } fine(true); };
+                    const z = aiConfZona; z.textContent = ''; z.classList.toggle('pericolo', !!pericolo);
+                    const ul = aiEl('ul'); voci.forEach(v => ul.appendChild(aiEl('li', null, v)));
+                    z.append(aiEl('div', 'ai-conf-tit', pericolo ? 'Ultima conferma' : 'Da confermare'), ul);
+                    if (pericolo) z.appendChild(aiEl('p', 'ai-conf-nota', 'L\'app fa prima una copia automatica, ma da qui l\'azione non si annulla.'));
+                    const riga = aiEl('div', 'ai-conferma'), no = aiEl('button', null, 'Annulla'), si = aiEl('button', 'si', pericolo ? 'Elimina' : 'Conferma');
+                    no.type = si.type = 'button';
+                    let chk = null;
+                    if (!pericolo) { const l = aiEl('label', 'ai-conf-sempre'); chk = aiEl('input'); chk.type = 'checkbox'; l.append(chk, document.createTextNode('Non chiedere più in questa chat')); riga.appendChild(l); }
+                    else riga.appendChild(aiEl('span', 'ai-spazio'));
+                    riga.append(no, si); z.appendChild(riga); z.hidden = false;
+                    const fine = v => { if (aiConfFine !== fine) return; aiConfFine = null; z.hidden = true; z.textContent = ''; if (v && chk && chk.checked && aiChatAtt) { aiChatAtt.auto = true; aiSalvaChat(); } res(v); };
+                    aiConfFine = fine;
+                    si.onclick = () => fine(true); no.onclick = () => fine(false);
+                    if (aiPannello.classList.contains('aperto')) setTimeout(() => si.focus(), 30);
                 });
             }
             async function aiEseguiStrumento(k) {
@@ -1087,7 +1136,7 @@
                 const salta = (k.pre === true || (aiChatAtt && aiChatAtt.auto)) && s.w !== 'doppia';
                 if (serveConferma && !salta && !(await aiConferma(s.ds ? s.ds(args) : s.n))) return { c: JSON.stringify({ errore: 'L\'utente ha annullato l\'azione.' }) };
                 if (s.w === 'doppia' && !(await aiConferma(s.ds(args), true))) return { c: JSON.stringify({ errore: 'L\'utente ha annullato l\'azione.' }) };
-                try { const out = await s.run(args); if (serveConferma) aiMsg('info', '✓ ' + (s.ds ? s.ds(args) : s.n)); return { c: JSON.stringify(out === undefined ? { ok: true } : out) }; }
+                try { const out = await s.run(args); if (serveConferma && !aiOccupato) aiMsg('info', '✓ ' + (s.ds ? s.ds(args) : s.n)); return { c: JSON.stringify(out === undefined ? { ok: true } : out) }; }
                 catch (e) { return { c: JSON.stringify({ errore: e.message }) }; }
             }
             // vero se la risposta spiega all'utente cosa premere invece di farlo (l'assistente deve agire da sé)
@@ -1101,49 +1150,53 @@
                 if (n === 'vai_a') return 'Apro la schermata' + (a && a.schermata ? ' «' + a.schermata + '»' : '');
                 if (n === 'esegui_comando') return 'Eseguo il comando' + (a && a.etichetta ? ' «' + a.etichetta + '»' : '');
                 if (n === 'elenco_comandi') return 'Cerco i comandi disponibili';
-                if (/^(leggi|elenco|cerca|calcola|mostra)/.test(n)) return 'Leggo i dati (' + n.replace(/_/g, ' ') + ')';
+                if (n === 'carica_strumenti') return 'Prendo gli strumenti per ' + ((a && a.gruppi) || []).join(', ');
+                if (n === 'stato_app') return 'Guardo cosa è aperto';
+                if (/^(leggi|elenco|cerca|calcola|mostra)/.test(n)) return 'Leggo: ' + n.replace(/^(leggi|elenco|cerca|calcola|mostra)_/, '').replace(/_/g, ' ');
                 return (s && s.ds ? s.ds(a || {}) : 'Uso lo strumento «' + n.replace(/_/g, ' ') + '»');
             }
             async function aiInviaDomanda() {
-                if (aiOccupato) { aiFermato = true; try { aiCtlAtt && aiCtlAtt.abort(); } catch (e) { /* già finita */ } return; }
+                if (aiOccupato) { aiFermato = true; try { aiCtlAtt && aiCtlAtt.abort(); } catch (e) { /* già finita */ } if (aiConfFine) aiConfFine(false); return; }
                 const testo = aiCampo.value.trim();
                 if (!testo && !aiAllegati.length) return;
                 if (!aiChatAtt) aiSaluto();
+                if (!aiChatAtt.vista.length) aiChat.textContent = '';
                 const allegati = aiAllegati.slice(), testoU = testo || 'Guarda gli allegati.';
-                aiCampo.value = ''; aiCampo.style.height = ''; aiAllegati = []; aiDisegnaAllegati();
+                aiCampo.value = ''; aiCampo.style.height = ''; aiAllegati = []; aiDisegnaAllegati(); aiInviaPronto();
                 aiCrono.push({ r: 'u', t: testoU, all: allegati.length ? allegati : undefined }); aiChatAtt.crono = aiCrono;
                 aiMsg('utente', testoU + (allegati.length ? '\n📎 ' + allegati.map(a => a.nome).join(', ') : ''));
-                aiOccupato = true; aiFermato = false; aiInvia.textContent = 'Stop'; aiInvia.classList.add('stop'); aiPannello.classList.add('occupato'); aiBolla.classList.add('pensa');
-                // la bolla di attesa dice cosa succede: fase corrente, secondi, passi già fatti
-                const attesa = aiMsg('attesa info', '', false); attesa.setAttribute('role', 'status');
-                const fase = aiEl('span', 'ai-fase', 'Penso'), pt = aiEl('span', 'ai-pt'), sec = aiEl('span', 'ai-sec'), passi = aiEl('div', 'ai-passi');
-                for (let i = 0; i < 3; i++) pt.appendChild(aiEl('i'));
-                attesa.append(fase, pt, sec, passi);
+                aiOccupato = true; aiFermato = false; aiInviaModo(true); aiPannello.classList.add('occupato'); aiBolla.classList.add('pensa');
+                // Passi del lavoro: righe sottili sotto la domanda; l'ultima riga dice cosa succede ora.
+                const vistaDa = aiChatAtt.vista.length, righe = [];
+                const log = aiEl('div', 'ai-log'), elRighe = aiEl('div', 'ai-log-righe'), ora = aiEl('div', 'ai-log-ora'), fase = aiEl('span', null, 'Penso'), sec = aiEl('span', 'ai-sec');
+                ora.setAttribute('role', 'status'); ora.append(fase, sec); log.append(elRighe, ora);
                 const t0 = Date.now(), tick = setInterval(() => { sec.textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
                 const stato = t => { fase.textContent = t; }; aiStatoFn = stato;
-                const passo = t => { const r = aiEl('div', 'ai-passo', t + '…'); passi.appendChild(r); while (passi.children.length > 5) passi.firstChild.remove(); aiChat.scrollTop = aiVicino() ? aiChat.scrollHeight : aiChat.scrollTop; return { ok: () => { r.classList.add('fatto'); r.textContent = '✓ ' + t; }, no: () => { r.classList.add('fallito'); r.textContent = '✕ ' + t; } }; };
-                let spinto = false;
+                const riga = (t, st) => { const x = { t, s: st }; righe.push(x); aiLogRighe(elRighe, righe); if (aiVicino()) aiChat.scrollTop = aiChat.scrollHeight; return x; };
+                const passo = t => { const x = riga(t, ''); return { ok: () => { x.s = 'ok'; aiLogRighe(elRighe, righe); }, no: () => { x.s = 'no'; aiLogRighe(elRighe, righe); } }; };
+                let spinto = false, primoTesto = null; const avvisi = new Set(); // un cambio di provider si scrive una volta sola
                 try {
                     for (let giro = 0; giro < AI_MAX_GIRI && !aiFermato; giro++) {
-                        attesa.style.display = ''; aiChat.appendChild(attesa); let vivo = null; stato(giro ? 'Rifletto sul risultato' : 'Penso');
-                        const r = await aiChiamaConFallback(aiCrono, t => aiMsg('info', t), tutto => {
+                        aiChat.appendChild(log); let vivo = null; stato(giro ? 'Rifletto sul risultato' : 'Penso');
+                        const r = await aiChiamaConFallback(aiCrono, t => { if (!avvisi.has(t)) { avvisi.add(t); riga(t, 'cambio'); } }, tutto => {
                             const vic = aiVicino();
-                            if (!vivo) { vivo = aiEl('div', 'ai-msg ia'); aiChat.insertBefore(vivo, attesa); stato('Scrivo la risposta'); }
+                            if (!vivo) { vivo = aiEl('div', 'ai-msg ia'); aiChat.insertBefore(vivo, log); stato('Scrivo la risposta'); }
                             vivo.textContent = ''; vivo.appendChild(aiFormatta(tutto)); if (vic) aiChat.scrollTop = aiChat.scrollHeight;
                         }, () => { if (vivo) { vivo.remove(); vivo = null; } }, id => stato('Chiedo a ' + aiDef(id).nome + (aiConf(id).modello ? ' (' + aiConf(id).modello + ')' : '')));
                         aiCrono.push({ r: 'a', t: r.t, calls: r.calls });
                         if (vivo) { vivo.textContent = ''; vivo.appendChild(aiFormatta(r.t)); aiRifinisci(vivo, r.t, 'ia'); if (aiChatAtt) { aiChatAtt.vista.push(['ia', r.t]); aiSalvaChat(); } }
-                        else if (r.t) aiMsg('ia', r.t);
+                        else if (r.t) { vivo = aiMsg('ia', r.t); aiChat.appendChild(log); }
+                        if (vivo && !primoTesto) primoTesto = vivo;
                         if (!r.calls.length) {
-                            if (!spinto && aiDaIstruzioni(r.t)) { spinto = true; aiCrono.push({ r: 'u', t: 'Non dirmi come fare: fallo tu adesso con gli strumenti (esegui_comando, vai_a, leggi_schermata, clicca, compila_campo) e poi dimmi in una frase cosa hai fatto.' }); continue; }
+                            if (!spinto && aiDaIstruzioni(r.t)) { spinto = true; if (vivo) { vivo.remove(); if (primoTesto === vivo) primoTesto = null; if (aiChatAtt) aiChatAtt.vista.pop(); } aiCrono.push({ r: 'u', t: 'Non dirmi come fare: fallo tu adesso con gli strumenti (esegui_comando, vai_a, leggi_schermata, clicca, compila_campo) e poi dimmi in una frase cosa hai fatto.' }); continue; }
                             break;
                         }
                         const res = [];
                         // più modifiche nello stesso passaggio: una conferma sola per tutte
                         const daConf = r.calls.filter(k => { const sx = AI_STRUMENTI.find(x => x.n === k.n); return sx && (typeof sx.w === 'function' ? sx.w(k.a || {}) : !!sx.w) && sx.w !== 'doppia'; });
                         if (daConf.length > 1 && !(aiChatAtt && aiChatAtt.auto)) {
-                            const riep = daConf.map(k => { const sx = AI_STRUMENTI.find(x => x.n === k.n); try { return '• ' + (sx.ds ? sx.ds(k.a || {}) : sx.n); } catch (e) { return '• ' + sx.n; } }).join('\n');
-                            const ok = await aiConferma(daConf.length + ' azioni insieme:\n' + riep);
+                            const voci = daConf.map(k => { const sx = AI_STRUMENTI.find(x => x.n === k.n); try { return sx.ds ? sx.ds(k.a || {}) : sx.n; } catch (e) { return sx.n; } });
+                            const ok = await aiConferma(voci);
                             daConf.forEach(k => { k.pre = ok ? true : 'no'; });
                         }
                         for (const k of r.calls) {
@@ -1158,11 +1211,20 @@
                     }
                     if (aiFermato) aiMsg('info', 'Mi sono fermato, come hai chiesto.');
                 } catch (e) { aiMsg(aiFermato ? 'info' : 'errore', e.message); }
-                clearInterval(tick); aiStatoFn = () => {};
-                aiSalvaChat(); attesa.remove(); aiOccupato = false; aiFermato = false; aiCtlAtt = null; aiInvia.textContent = 'Invia'; aiInvia.classList.remove('stop'); aiPannello.classList.remove('occupato'); aiBolla.classList.remove('pensa'); aiCampo.focus();
+                clearInterval(tick); aiStatoFn = () => {}; if (aiConfFine) aiConfFine(false);
+                // a lavoro finito i passi si chiudono in una riga, sopra la prima risposta di questo giro
+                log.remove();
+                righe.forEach(x => { if (!x.s) x.s = 'no'; });
+                if (righe.length) {
+                    const chiuso = aiLogChiuso(righe);
+                    if (primoTesto && primoTesto.parentNode === aiChat) aiChat.insertBefore(chiuso, primoTesto); else aiChat.appendChild(chiuso);
+                    if (aiChatAtt) aiChatAtt.vista.splice(Math.min(vistaDa, aiChatAtt.vista.length), 0, ['passi', righe.map(x => ({ t: x.t, s: x.s }))]);
+                }
+                aiSalvaChat(); aiOccupato = false; aiFermato = false; aiCtlAtt = null; aiInviaModo(false); aiPannello.classList.remove('occupato'); aiBolla.classList.remove('pensa'); aiCampo.focus();
             }
             aiInvia.onclick = aiInviaDomanda;
-            aiCampo.addEventListener('input', () => { aiCampo.style.height = 'auto'; aiCampo.style.height = Math.min(168, Math.max(40, aiCampo.scrollHeight)) + 'px'; });
+            aiCampo.addEventListener('input', () => { aiCampo.style.height = 'auto'; aiCampo.style.height = Math.min(168, Math.max(36, aiCampo.scrollHeight)) + 'px'; aiInviaPronto(); });
+            aiInviaPronto();
             aiCampo.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiInviaDomanda(); } });
             aiBtnNuova.onclick = () => { if (!aiOccupato) { aiSaluto(); aiAggiornaTesta(); } };
             const aiApri = su => {
@@ -1220,8 +1282,7 @@
             }
             const aiRidotto = () => { try { return !!(matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
             const aiGoo = aiEl('span', 'ai-goo'); aiGoo.setAttribute('aria-hidden', 'true');
-            const aiNumBolla = aiEl('span', 'ai-bolla-n'); aiNumBolla.setAttribute('aria-hidden', 'true');
-            aiBolla.append(aiGoo, aiNumBolla);
+            aiBolla.append(aiGoo);
             const aiB = { lato: 'd', lx: 0, ly: 0, ox: 0, oy: 0, vx: 0, vy: 0, trasc: false, raf: 0, ult: 0, px: 0, py: 0, ins: null };
             // Margini sicuri: notch/barra di sistema (env) e barre fisse dell'app in alto e in basso. Misurati solo a fine trascinamento.
             function aiMargini() {
@@ -1357,9 +1418,9 @@
                     return out;
                 }
                 if (c.haProva) {
-                    if (!c.gps) add({ id: 'gps', testo: 'Aggiungi il GPS', cmd: 'Posizione GPS' });
-                    if (!c.strati) add({ id: 'strati', testo: 'Aggiungi gli strati', cmd: 'Strati e parametri' });
-                    if (!c.intervalli) add({ id: 'colpi', testo: 'Aggiungi i colpi', cmd: 'Aggiungi intervalli' });
+                    if (!c.gps) add({ id: 'gps', testo: 'Aggiungi il GPS', sotto: 'Manca la posizione della prova', cmd: 'Posizione GPS' });
+                    if (!c.strati) add({ id: 'strati', testo: 'Aggiungi gli strati', sotto: 'La prova non ha strati', cmd: 'Strati e parametri' });
+                    if (!c.intervalli) add({ id: 'colpi', testo: 'Aggiungi i colpi', sotto: 'La prova non ha intervalli', cmd: 'Aggiungi intervalli' });
                 }
                 const altre = (c.senzaGps || []).filter(sid => sid !== c.provaId);
                 if (altre.length) add({ id: 'gps-prove', testo: 'Aggiungi GPS a ' + altre.length + (altre.length === 1 ? ' prova' : ' prove'), tool: 'vai_a', args: { vista: 'field', progetto_id: c.progettoId, prova_id: altre[0] } });
@@ -1368,8 +1429,6 @@
                 if (!out.length) add({ id: 'controllo', testo: 'Controlla i dati', chiedi: 'Controlla se nella prova aperta mancano dati o ci sono valori strani.' });
                 return out;
             }
-            const aiSugg = aiEl('div', 'ai-sugg'); aiSugg.hidden = true;
-            aiPannello.insertBefore(aiSugg, aiSub.nextSibling);
             async function aiSuggEsegui(s) {
                 if (aiOccupato) return;
                 if (s.chiedi) { aiCampo.value = s.chiedi; aiInviaDomanda(); return; }
@@ -1389,14 +1448,9 @@
                 } catch (e) { return; }
                 if (!forza && chiave === aiSuggChiave) return;
                 aiSuggChiave = chiave;
-                let sug = [];
-                try { sug = aiSuggerimenti(aiContesto()); } catch (e) { sug = []; }
-                aiSugg.textContent = '';
-                sug.forEach(s => { const b = aiEl('button', 'ai-chip ai-sug', s.testo); b.type = 'button'; b.onclick = () => aiSuggEsegui(s); aiSugg.appendChild(b); });
-                aiSugg.hidden = !sug.length;
-                const n = sug.filter(s => !s.chiedi).length;
-                aiNumBolla.textContent = n ? String(n) : ''; aiNumBolla.style.opacity = n ? '1' : '0';
-                aiBolla.setAttribute('aria-label', 'Assistente IA' + (n ? ', ' + n + (n === 1 ? ' suggerimento' : ' suggerimenti') : ''));
+                // le proposte si vedono solo nella chat vuota; la riga in alto segue progetto e prova aperti
+                if (!aiOccupato && (!aiChatAtt || !aiChatAtt.vista.length)) aiDisegnaVuota();
+                if (aiChatAtt) aiScriviChip();
             }
             setInterval(() => { if (aiCfg.attivo && !document.hidden) aiRinfresca(false); }, 1500);
 
