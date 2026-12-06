@@ -11,9 +11,10 @@ const t = (n, c) => { if (c) { ok++; console.log('  ok  ' + n); } else { ko++; c
   t('bolla nascosta di serie', !$('aiBolla').classList.contains('attiva'));
   const chk = $('chkAssistenteIa'); chk.checked = true; chk.dispatchEvent(new w.Event('change', { bubbles: true }));
   t('acceso: bolla visibile', $('aiBolla').classList.contains('attiva'));
-  t('si apre la procedura guidata', $('aiWizOverlay').classList.contains('aperto') && $('aiWizOverlay').textContent.includes('Google Gemini'));
+  t('acceso: nessuna procedura guidata, il servizio DPSH è già pronto', !$('aiWizOverlay').classList.contains('aperto'));
   // configuro due provider a mano (la chiave finta resta solo nel localStorage di jsdom)
   app.E(`aiConf('groq').chiave='k1'; aiConf('groq').modello='m'; aiConf('groq').configurato=true; aiConf('gemini').chiave='k2'; aiConf('gemini').modello='g'; aiConf('gemini').configurato=true; aiCfg.ordine=['groq','gemini','openai','anthropic','openrouter','ollama']; aiSalva()`);
+  t('servizio DPSH pronto senza chiave, manda solo il numero del dispositivo', app.E(`(() => { const r = AI_ADATTATORI.gemini(aiDef('dpsh'), aiConf('dpsh'), [{ r: 'u', t: 'x' }]); return aiPronto('dpsh') && r.url.includes('/api/ia/models/gemini-') && !r.headers['x-goog-api-key'] && !!r.headers['x-dpsh-dispositivo']; })()`) === true);
   t('stato non contiene chiavi', !app.E('JSON.stringify(state)').includes('k1'));
   const chiamate = [];
   w.fetch = async (url, opz) => {
@@ -64,11 +65,16 @@ const t = (n, c) => { if (c) { ok++; console.log('  ok  ' + n); } else { ko++; c
   const sg = JSON.parse(app.E(`JSON.stringify({ a: aiStrumentiPer([{ r: 'u', t: 'cambia il colore del tema' }]).map(x => x.n), b: aiStrumentiPer([{ r: 'u', t: 'ok fallo' }]).length, tot: AI_STRUMENTI.length, c: aiStrumentiPer([{ r: 'u', t: 'cambia gli strati' }]).map(x => x.n) })`));
   t('strumenti: invio ridotto se il tema è chiaro, tutti se non lo è', sg.a.length < sg.tot && sg.a.includes('imposta_preferenza') && !sg.a.includes('elimina_strato') && sg.b === sg.tot && sg.c.includes('modifica_strato') && sg.c.includes('leggi_schermata'));
   const conf = $('aiPannello').querySelector('.ai-conferma');
+  t('la conferma sta sopra il campo, non nella chat', !!conf && !!conf.closest('.ai-conf') && !conf.closest('.ai-chat'));
+  t('strumenti: carica_strumenti aggiunge il gruppo chiesto', JSON.parse(app.E(`JSON.stringify(aiStrumentiPer([{ r: 'u', t: 'cambia gli strati' }, { r: 'a', t: '', calls: [{ id: 'x', n: 'carica_strumenti', a: { gruppi: ['google'] } }] }]).map(x => x.n))`)).includes('sincronizza_ora'));
   t('la creazione chiede conferma', !!conf && !app.E('Object.values(state.projects).some(p=>p.comune==="Bari")'));
   clic(conf.querySelector('.si'));
   await attesa(300);
   t('dopo la conferma il progetto esiste', app.E('Object.values(state.projects).some(p=>p.comune==="Bari")'));
   t('risposta finale mostrata', $('aiPannello').textContent.includes('Fatto.'));
+  { const log = $('aiPannello').querySelector('.ai-chat .ai-log.chiuso'), ia = [...$('aiPannello').querySelectorAll('.ai-chat .ai-msg.ia')].pop();
+    t('a fine lavoro i passi si chiudono in una riga sopra la risposta', !!log && /passi? fatt/.test(log.textContent) && !!ia && !!(log.compareDocumentPosition(ia) & 4));
+    t('i passi restano nella chat salvata', app.E('JSON.stringify(aiChatAtt.vista)').includes('"passi"')); }
   const mod = [...$('aiPannello').querySelectorAll('.ai-msg.utente .ai-az button')].find(b => b.textContent.includes('Modifica'));
   const nUtPrima = $('aiPannello').querySelectorAll('.ai-msg.utente').length;
   if (mod) clic(mod);

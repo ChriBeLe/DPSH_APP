@@ -112,7 +112,7 @@
                     leggi: j => (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n')
                 };
                 if (d.tipo === 'gemini') return {
-                    url: d.base + '/models/' + encodeURIComponent(c.modello) + ':generateContent', headers: { 'x-goog-api-key': c.chiave },
+                    url: d.base + '/models/' + encodeURIComponent(c.modello) + ':generateContent', headers: aiTestaGemini(d, c),
                     corpo: { contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: tipo, data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } },
                     leggi: j => ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => p.text).map(p => p.text).join('\n')
                 };
