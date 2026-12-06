@@ -11,9 +11,10 @@ const t = (n, c) => { if (c) { ok++; console.log('  ok  ' + n); } else { ko++; c
   t('bolla nascosta di serie', !$('aiBolla').classList.contains('attiva'));
   const chk = $('chkAssistenteIa'); chk.checked = true; chk.dispatchEvent(new w.Event('change', { bubbles: true }));
   t('acceso: bolla visibile', $('aiBolla').classList.contains('attiva'));
-  t('si apre la procedura guidata', $('aiWizOverlay').classList.contains('aperto') && $('aiWizOverlay').textContent.includes('Google Gemini'));
+  t('acceso: nessuna procedura guidata, il servizio DPSH è già pronto', !$('aiWizOverlay').classList.contains('aperto'));
   // configuro due provider a mano (la chiave finta resta solo nel localStorage di jsdom)
   app.E(`aiConf('groq').chiave='k1'; aiConf('groq').modello='m'; aiConf('groq').configurato=true; aiConf('gemini').chiave='k2'; aiConf('gemini').modello='g'; aiConf('gemini').configurato=true; aiCfg.ordine=['groq','gemini','openai','anthropic','openrouter','ollama']; aiSalva()`);
+  t('servizio DPSH pronto senza chiave, manda solo il numero del dispositivo', app.E(`(() => { const r = AI_ADATTATORI.gemini(aiDef('dpsh'), aiConf('dpsh'), [{ r: 'u', t: 'x' }]); return aiPronto('dpsh') && r.url.includes('/api/ia/models/gemini-') && !r.headers['x-goog-api-key'] && !!r.headers['x-dpsh-dispositivo']; })()`) === true);
   t('stato non contiene chiavi', !app.E('JSON.stringify(state)').includes('k1'));
   const chiamate = [];
   w.fetch = async (url, opz) => {

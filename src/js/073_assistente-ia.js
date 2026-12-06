@@ -11,7 +11,13 @@
             // Nessuna chiave è scritta nel codice. L'app resta offline di serie: senza interruttore
             // acceso questo pezzo non fa nessuna richiesta di rete.
             const AI_CHIAVE = 'DPSH_AI_V1';
+            // Servizio DPSH (scelta di Romeo, 06/12/2026): una funzione sul sito Netlify tiene la sua chiave Gemini
+            // gratuita, così l'assistente funziona subito senza chiavi. La chiave non arriva mai nell'app.
+            // Limite di richieste al giorno; le chiavi personali restano facoltative (vedi netlify/functions/ia.mjs).
+            const AI_DPSH_BASE = (typeof location !== 'undefined' && /(^|\.|--)dpsh\.netlify\.app$/.test(location.hostname || '') ? location.origin : 'https://dpsh.netlify.app') + '/api/ia';
             const AI_PROVIDER = [
+                { id: 'dpsh', nome: 'DPSH (gratis)', tipo: 'gemini', base: AI_DPSH_BASE, pref: /2\.5-flash(?!-lite)|flash/, costo: 'Gratis, senza chiave, con un limite di richieste al giorno', senzaChiave: true, servizio: true,
+                  passi: ['Non serve una chiave: l\'app usa il servizio DPSH, con Google Gemini.', 'C\'è un limite di richieste al giorno. Se lo superi, l\'assistente passa alla tua chiave, se ne hai una.', 'Serve la rete.'] },
                 { id: 'gemini', prefisso: 'AIza', nome: 'Google Gemini', tipo: 'gemini', base: 'https://generativelanguage.googleapis.com/v1beta', pref: /2\.5-flash(?!.*(lite|image|tts))/, costo: 'Gratis (con limiti giornalieri)', url: 'https://aistudio.google.com/apikey',
                   passi: ['Apri la pagina di Google AI Studio e accedi col tuo account Google.', 'Premi «Create API key» e scegli un progetto (va bene quello proposto).', 'Copia la chiave (inizia con «AIza») e incollala qui sotto.'] },
                 { id: 'groq', prefisso: 'gsk_', nome: 'Groq', tipo: 'openai', base: 'https://api.groq.com/openai/v1', pref: /llama-3\.3|70b|llama/, costo: 'Gratis (con limiti), molto veloce', url: 'https://console.groq.com/keys',
@@ -34,12 +40,19 @@
                 if (grezzo && typeof grezzo === 'object') {
                     aiCfg.attivo = !!grezzo.attivo;
                     if (grezzo.provider && typeof grezzo.provider === 'object') aiCfg.provider = grezzo.provider;
+                    if (typeof grezzo.dispositivo === 'string') aiCfg.dispositivo = grezzo.dispositivo;
                     if (Array.isArray(grezzo.ordine)) {
                         const noti = grezzo.ordine.filter(id => AI_PROVIDER.some(p => p.id === id));
                         aiCfg.ordine = noti.concat(AI_PROVIDER.map(p => p.id).filter(id => !noti.includes(id)));
                     }
                 }
             } catch (e) { /* voce rovinata: si riparte da zero, l'app non ne risente */ }
+            // il servizio DPSH è pronto di serie; l'utente può spegnerlo dalla procedura guidata
+            { const cd = aiCfg.provider.dpsh || (aiCfg.provider.dpsh = {}); if (cd.configurato == null) cd.configurato = true; if (!cd.modello) cd.modello = 'gemini-2.5-flash'; }
+            // numero a caso del dispositivo, solo per il limite giornaliero del servizio DPSH (nessun dato personale)
+            if (!aiCfg.dispositivo) { aiCfg.dispositivo = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { localStorage.setItem(AI_CHIAVE, JSON.stringify(aiCfg)); } catch (e) { /* non grave */ } }
+            // intestazioni per Gemini: la chiave personale, oppure (servizio DPSH) solo il numero del dispositivo
+            const aiTestaGemini = (d, c) => d.servizio ? { 'x-dpsh-dispositivo': aiCfg.dispositivo } : { 'x-goog-api-key': c.chiave };
             function aiSalva() {
                 try { localStorage.setItem(AI_CHIAVE, JSON.stringify(aiCfg)); } catch (e) { /* spazio pieno o accesso negato */ }
                 // Con l'account Google e la frase sbloccata, le chiavi cifrate su Drive si tengono allineate (078).
@@ -745,7 +758,7 @@
                         : m.r === 'a' ? { role: 'model', parts: [].concat(m.t ? [{ text: m.t }] : [], (m.calls || []).map(k => Object.assign({ functionCall: { name: k.n, args: k.a || {} } }, k.ts ? { thoughtSignature: k.ts } : /gemini-3/i.test(c.modello || '') ? { thoughtSignature: 'skip_thought_signature_validator' } : {}))) }
                         : { role: 'user', parts: m.res.map(x => ({ functionResponse: { name: x.n, response: { result: x.c } } })) });
                     return {
-                        url: d.base + '/models/' + encodeURIComponent(c.modello) + ':generateContent', headers: { 'x-goog-api-key': c.chiave },
+                        url: d.base + '/models/' + encodeURIComponent(c.modello) + ':generateContent', headers: aiTestaGemini(d, c),
                         corpo: { systemInstruction: { parts: [{ text: aiMsgSistema() }] }, contents, tools: [{ functionDeclarations: aiStrumentiPer(crono).map(s => ({ name: s.n, description: s.d, parameters: aiSenzaVuoti(aiSchema(s)) })) }] },
                         leggi: j => {
                             const parti = (((j.candidates || [])[0] || {}).content || {}).parts || [];
@@ -760,7 +773,7 @@
                 const d = aiDef(id), base = (v.base || d.base).replace(/\/$/, '');
                 let url = base + '/models', h = {};
                 if (d.tipo === 'anthropic') { url += '?limit=100'; h = { 'x-api-key': v.chiave, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }; }
-                else if (d.tipo === 'gemini') { url += '?pageSize=200'; h = { 'x-goog-api-key': v.chiave }; }
+                else if (d.tipo === 'gemini') { url += '?pageSize=200'; h = d.servizio ? aiTestaGemini(d, {}) : { 'x-goog-api-key': v.chiave }; }
                 else if (v.chiave) h = { Authorization: 'Bearer ' + v.chiave };
                 let risp;
                 try { risp = await fetch(url, { headers: h }); }
@@ -1462,7 +1475,7 @@
             aiOv.addEventListener('click', e => { if (e.target === aiOv) aiWizChiudi(); });
             function aiWizMostra(nodi) { const w = aiEl('div', 'ai-wiz'); w.setAttribute('role', 'dialog'); w.append(...nodi); aiOv.textContent = ''; aiOv.appendChild(w); aiOv.classList.add('aperto'); }
             function aiWizElenco() {
-                const n = [aiEl('h3', null, 'Provider IA'), aiEl('p', null, 'L\'assistente prova i provider dall\'alto in basso: se uno non risponde passa al successivo. Per cominciare bastano Gemini e OpenRouter, che hanno modelli gratis. Se uno finisce la quota, passa all\'altro.')];
+                const n = [aiEl('h3', null, 'Provider IA'), aiEl('p', null, 'L\'assistente prova i provider dall\'alto in basso: se uno non risponde passa al successivo. «DPSH (gratis)» funziona senza chiave, con un limite al giorno. Con una tua chiave (Gemini e OpenRouter hanno modelli gratis) hai limiti più alti. Se uno finisce la quota, passa all\'altro.')];
                 const altri = [];
                 aiCfg.ordine.forEach((id, i) => {
                     const d = aiDef(id), pronto = aiPronto(id);
@@ -1474,7 +1487,7 @@
                     giu.onclick = () => { aiCfg.ordine.splice(i + 1, 0, aiCfg.ordine.splice(i, 1)[0]); aiSalva(); aiWizElenco(); };
                     ap.onclick = () => aiWizProvider(id);
                     riga.append(nome, aiEl('span', 'ai-badge' + (pronto ? '' : ' no'), pronto ? 'pronto' : 'non configurato'), su, giu, ap);
-                    if (pronto || id === 'gemini' || id === 'openrouter') n.push(riga); else altri.push(riga);
+                    if (pronto || id === 'dpsh' || id === 'gemini' || id === 'openrouter') n.push(riga); else altri.push(riga);
                 });
                 if (altri.length) { const det = aiEl('details', 'ai-altri'); det.appendChild(aiEl('summary', null, 'Altri provider (' + altri.length + ')')); altri.forEach(r => det.appendChild(r)); n.push(det); }
                 const az = aiEl('div', 'ai-azioni'), ok = aiEl('button', 'pri', 'Fatto'); ok.onclick = aiWizChiudi; az.appendChild(ok); n.push(az);
@@ -1484,12 +1497,12 @@
                 const d = aiDef(id), c = aiConf(id);
                 const n = [aiEl('h3', null, d.nome), aiEl('p', null, d.costo + '.')];
                 const ol = aiEl('ol'); d.passi.forEach(t => ol.appendChild(aiEl('li', null, t))); n.push(ol);
-                const apri = aiEl('button', null, 'Apri la pagina: ' + d.url.replace(/^https:\/\//, '').split('/')[0]); apri.onclick = () => window.open(d.url, '_blank', 'noopener');
-                const azA = aiEl('div', 'ai-azioni'); azA.appendChild(apri); n.push(azA);
+                if (d.url) { const apri = aiEl('button', null, 'Apri la pagina: ' + d.url.replace(/^https:\/\//, '').split('/')[0]); apri.onclick = () => window.open(d.url, '_blank', 'noopener');
+                    const azA = aiEl('div', 'ai-azioni'); azA.appendChild(apri); n.push(azA); }
                 const campo = (et, tipo, val, ph) => { const w = aiEl('div'); w.appendChild(aiEl('label', null, et)); const i = aiEl('input'); i.type = tipo; i.value = val || ''; i.placeholder = ph || ''; i.autocomplete = 'off'; i.spellcheck = false; w.appendChild(i); n.push(w); return i; };
                 const iChiave = d.senzaChiave ? null : campo('Chiave API (resta solo su questo dispositivo)', 'password', c.chiave, 'incolla qui la chiave');
                 if (iChiave) { const tg = aiEl('button', 'ai-chip', 'Mostra la chiave'); tg.type = 'button'; tg.style.alignSelf = 'flex-start'; tg.onclick = () => { const mostraC = iChiave.type === 'password'; iChiave.type = mostraC ? 'text' : 'password'; tg.textContent = mostraC ? 'Nascondi la chiave' : 'Mostra la chiave'; }; n.push(tg); }
-                const iBase = d.senzaChiave ? campo('Indirizzo di Ollama', 'text', c.base || d.base) : null;
+                const iBase = d.senzaChiave && !d.servizio ? campo('Indirizzo di Ollama', 'text', c.base || d.base) : null;
                 const wm = aiEl('div'); wm.appendChild(aiEl('label', null, 'Modello (si scarica dal provider dopo la chiave)'));
                 const sel = aiEl('select'); sel.style.cssText = 'width:100%;box-sizing:border-box;background:var(--bg-sunken);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-md);padding:9px 10px;font:inherit;font-size:13px;';
                 wm.appendChild(sel); n.push(wm);
