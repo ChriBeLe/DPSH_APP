@@ -60,7 +60,8 @@
             }
             const aiDef = id => AI_PROVIDER.find(p => p.id === id);
             const aiConf = id => aiCfg.provider[id] || (aiCfg.provider[id] = {});
-            const aiPronto = id => { const d = aiDef(id), c = aiConf(id); return !!(c.attivo !== false && c.modello && (d.senzaChiave ? c.configurato : c.chiave)); };
+            // il servizio DPSH usa la rete: è pronto solo con l'assistente acceso (l'app resta offline di serie)
+            const aiPronto = id => { const d = aiDef(id), c = aiConf(id); return !!(c.attivo !== false && c.modello && (d.servizio ? aiCfg.attivo : d.senzaChiave ? c.configurato : c.chiave)); };
             const aiProntiInOrdine = () => aiCfg.ordine.filter(aiPronto);
             const aiPausa = {}; // id provider → ora (ms) fino a cui è «in pausa» perché ha finito la quota
             const aiEl = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
